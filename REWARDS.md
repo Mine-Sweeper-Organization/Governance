@@ -1,4 +1,4 @@
-# TreasuryとReward（初期草案）
+# Contribution TreasuryとReward
 
 ## 1. Contribution Treasury
 
