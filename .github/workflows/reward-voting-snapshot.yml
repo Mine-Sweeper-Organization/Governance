@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   snapshot:
-    if: github.event.issue.pull_request == null && startsWith(github.event.comment.body, '/reward-vote snapshot')
+    if: github.event.issue.pull_request == null && github.event.comment.body == '/reward-vote snapshot'
     runs-on: ubuntu-latest
     steps:
       - name: Create organization-read token
