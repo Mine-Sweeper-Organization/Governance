@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "record_type": "reward_voting_result",
+  "issue": {
+    "repository": "Mine-Sweeper-Organization/Governance",
+    "number": 25,
+    "url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/25"
+  },
+  "project": {
+    "repository_id": 1520779732,
+    "full_name": "Mine-Sweeper-Organization/Governance",
+    "html_url": "https://github.com/Mine-Sweeper-Organization/Governance"
+  },
+  "domain_team": "domain-development",
+  "reward_proposal": {
+    "record_path": "reward-votes/proposals/issue-25/comment-8309736148.json",
+    "currency": "JPY",
+    "amount": 1,
+    "proposed_at": "2027-01-02T15:05:10.000Z",
+    "proposed_by": {
+      "github_user_id": 334566816,
+      "login": "inforlust"
+    },
+    "comment_id": 8309736148
+  },
+  "snapshot_path": "reward-votes/snapshots/issue-25.json",
+  "snapshot_commit_sha": "c316e19012b1030cc88f7d5d0a3814626c0c04fc2e150caf32307cfb59ee491f",
+  "voting_record_path": "reward-votes/votings/issue-25.json",
+  "started_at": "2027-01-02T15:05:47.067Z",
+  "ends_at": "2027-01-16T15:05:47.067Z",
+  "closed_at": "2027-01-02T15:07:46.218Z",
+  "closure_reason": "all_eligible_voters_voted",
+  "closed_early": true,
+  "status": "rejected_no_yes_no_votes",
+  "electorate_count": 1,
+  "quorum_required": 1,
+  "participation_count": 1,
+  "yes_weight": 0,
+  "no_weight": 0,
+  "abstain_weight": 1,
+  "decisive_weight": 0,
+  "approval_rate": null,
+  "quorum_met": true,
+  "ballots": [
+    {
+      "schema_version": 1,
+      "record_type": "reward_vote_ballot",
+      "issue": {
+        "repository": "Mine-Sweeper-Organization/Governance",
+        "number": 25,
+        "url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/25"
+      },
+      "github_user_id": 334566816,
+      "login": "inforlust",
+      "choice": "abstain",
+      "cast_at": "2027-01-02T15:07:20.000Z",
+      "comment_id": 8309777808,
+      "comment_url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/25#issuecomment-8309777808",
+      "snapshot_path": "reward-votes/snapshots/issue-25.json"
+    }
+  ],
+  "rules": {
+    "quorum": "at least half of eligible voters; abstentions count, non-votes do not",
+    "approval": "yes weight / (yes weight + no weight) >= 2/3",
+    "abstention": "counts toward quorum only"
+  }
+}
