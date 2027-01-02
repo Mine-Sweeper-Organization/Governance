@@ -48,17 +48,17 @@ body:
     id: contributors
     attributes:
       label: Contributor
-      description: Contributor ごとに GitHub アカウントと担当作業を記載してください。複数人で完了した Work の場合は全員のアカウント名と担当作業を記載してください。
+      description: Work に参加した Contributor の GitHub アカウントをすべて記載してください。
       placeholder: |
-        - @username — 担当作業
-        - @username — 担当作業
+        - @username
+        - @username
     validations:
       required: true
 
   - type: textarea
     id: work_description
     attributes:
-      label: Work 概要
+      label: Work 内容
       description: 実施した Work の内容、解決した問題、実現・改善した点をまとめて記載してください。
       placeholder: |
         - 実施内容：
@@ -86,16 +86,16 @@ body:
       label: Reward 分配申請 (任意)
       description: 複数 Contributor への Reward の分配を希望する場合、Contributor ごとの貢献度合を記載してください。貢献度合は全 Contributor 分の合計が 100 %になるように入力してください。
       placeholder: |
-        | Contributor | 貢献度合 (%) | 
-        |---|---:|---|
-        | @username |  |  |
-        | @username |  |  |
+        | Contributor | 貢献度合 (%) |
+        |---|---:|
+        | @username | |
+        | @username | |
 
   - type: textarea
     id: additional_notes
     attributes:
       label: 追加情報 (任意)
-      description: Reward 審査にあたって, Goverment に共有すべき補足情報などを記載してください。
+      description: Reward 審査にあたって, Government に共有すべき補足情報などを記載してください。
       render: markdown
 
   - type: checkboxes
