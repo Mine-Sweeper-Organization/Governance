@@ -2,28 +2,28 @@
 
 ## 現在の実装範囲
 
-この仕組みはGitHub Actionsで動作します。最初の段階では、Work Submission Issueに対する投票資格候補者の事前確認だけを行います。
+GitHub Actionsによる投票資格候補者の事前確認を実装済みです。Contribution台帳のデータ構造もこのリポジトリ内に用意しています。
 
-Issueコメントに次を投稿すると起動します。
+Issueコメントに次を投稿すると、Work種別に対応するDomain TeamとGovernment Teamの所属を照合します。
 
 ```
 /reward-vote preflight
 ```
 
-Work 種別から審査Domain Teamを判定し、次の両方に所属するGitHubアカウントを候補者として表示します。
+投票資格は次の両方に所属するメンバーです。
 
-- `government-members`
+- `government-member`
 - 該当する `domain-*` Team
 
 コマンド実行者は、該当するDomain Teamのメンバーである必要があります。
 
-**この段階では投票を開始せず、Contributionウェイトの計算、投票受付、集計、Reward決定も行いません。** これらはDOMAIN_REVIEW.mdに記載された未決定事項が確定した後に実装します。
+**現時点では、preflightは資格候補者を表示するだけで、Contributionスナップショット作成、投票開始、投票受付、集計、Reward決定は行いません。** これらのWorkflowは台帳の運用確認後に段階的に実装します。
 
 ## 1. Organization Team
 
 Organizationに次のTeamを用意してください。
 
-- `government-members`: Government Member
+- `government-member`: Government Member
 - `domain-development`
 - `domain-design`
 - `domain-documentation`
@@ -33,8 +33,6 @@ Organizationに次のTeamを用意してください。
 - `domain-maintenance`
 - `domain-translation`
 - `domain-coordination`
-
-Domain Teamのslugは既存のWork Submission通知Workflowと一致させます。
 
 ## 2. GitHub AppとActions Secrets
 
@@ -51,7 +49,34 @@ AppをOrganizationにインストールし、次のRepository Actions secretsを
 
 Appは対象Organizationにインストールしてください。RepositoryのIssueコメント投稿には標準の `GITHUB_TOKEN` を使うため、AppにIssues書き込み権限は不要です。
 
-## 3. 動作確認
+## 3. Contribution台帳
+
+台帳は `contributions/` 以下に保存します。
+
+- ProjectはGitHub Repositoryの不変Repository IDで識別します。
+- ContributorはGitHub User IDで識別し、loginを表示用に保存します。
+- Project作成者にはProject作成時に100 Contributionを付与します。
+- Reward由来のContributionはReward決定後に記録します。
+- 各付与・訂正はイベント単位のJSONファイルとして追加し、既存イベントは変更しません。
+- 台帳の変更はPull Request経由で行います。
+
+Project登録時にRepository IDと作成者のGitHub User IDを確認してください。GitHub Repository APIは現在のRepository ownerを返しますが、必ずしもRepositoryを作成した個人を示すものではありません。作成者を確実に特定できない場合は、推測で初期Contributionを付与せず、本人確認可能な記録を添えて手動登録してください。
+
+詳細は [contributions/README.md](contributions/README.md) を参照してください。
+
+## 4. 投票ルール
+
+- 投票期間：14日
+- 定足数：投票資格者の2分の1以上（棄権を含み、無投票を含まない）
+- 可決条件：賛成ウェイトが賛成・反対ウェイト合計の3分の2以上
+- ウェイト：50%を投票資格者全員に均等配分し、50%をProject累積Contributionに比例配分
+- Contributionが0のメンバーにも均等配分分のウェイトを付与
+- 審査対象Work自身のContributionは、そのWorkの投票ウェイトから除外
+- 投票開始時点で台帳と資格者をスナップショット化し、投票終了まで固定
+
+算式と詳細は [DOMAIN_REVIEW.md](DOMAIN_REVIEW.md) を参照してください。
+
+## 5. 動作確認
 
 1. Work Submission Issueを作成します。
 2. 該当Domain TeamのメンバーがIssueに `/reward-vote preflight` とコメントします。
@@ -59,13 +84,6 @@ Appは対象Organizationにインストールしてください。RepositoryのI
 
 Team slug、Appのインストール、Secretsが正しくない場合、Workflowは失敗します。
 
-## 4. 投票機能を有効にする前に必要な決定
+## 6. 実装上の次の段階
 
-- Project別累積Contributionの信頼できる記録元と確定条件
-- Contributionウェイトの算式と、累積Contributionがないメンバーの基本ウェイト
-- 投票の選択肢と集計方式
-- 可決閾値、定足数、投票期間
-- 棄権・無投票、利益相反、訂正・再投票の扱い
-- 投票開始時スナップショットと確定結果を保存する形式
-
-これらを定めた後、資格検証、スナップショット、投票受付、集計、決定記録へ段階的に拡張します。
+台帳構造を用いたProject登録・Contributionイベント検証を整備した後、投票開始時スナップショット、投票受付、定足数・加重集計、確定結果の保存をWorkflowに追加します。投票処理は、台帳の不整合やContribution合計0を検出した場合に停止し、推測値で続行しません。
