@@ -31,6 +31,7 @@ Governmentは、Governance Memberを含む参加者による集団的な意思�
 - [MEMBERSHIP.md — メンバーシップ](MEMBERSHIP.md)
 - [CONTRIBUTION.md — 制作・貢献のプロセス](CONTRIBUTION.md)
 - [REWARDS.md — Contribution Treasuryと報酬](REWARDS.md)
+- [REWARD_VOTING.md — Reward Proposalと投票Workflow](REWARD_VOTING.md)
 - [FOUNDATION.md — 財団の役割と公開判断](FOUNDATION.md)
 
 ## 改訂について
