@@ -1,0 +1,92 @@
+name: Reward Voting Preflight
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  preflight:
+    if: github.event.issue.pull_request == null && startsWith(github.event.comment.body, '/reward-vote preflight')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create organization-read token
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.ORG_APP_ID }}
+          private-key: ${{ secrets.ORG_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-members: read
+
+      - name: Check Domain and Government team membership
+        uses: actions/github-script@v7
+        env:
+          ORG_READ_TOKEN: ${{ steps.app-token.outputs.token }}
+        with:
+          script: |
+            const { Octokit } = require("@octokit/rest");
+            const org = context.repo.owner;
+            const issue = context.payload.issue;
+            const actor = context.payload.comment.user.login;
+            const body = issue.body || "";
+            const match = body.match(/### Work\\s*種別\\s*\\r?\\n+([^\\r\\n]+)/);
+            const category = match?.[1]?.trim();
+
+            const routes = {
+              "開発": "domain-development",
+              "デザイン": "domain-design",
+              "文書": "domain-documentation",
+              "調査": "domain-research",
+              "テスト": "domain-testing",
+              "インフラ": "domain-infrastructure",
+              "保守": "domain-maintenance",
+              "翻訳": "domain-translation",
+              "その他": "domain-coordination"
+            };
+            const domainTeam = routes[category];
+            if (!domainTeam) {
+              core.setFailed(`Work 種別を判定できません: ${category || "(未入力)"}`);
+              return;
+            }
+
+            const orgApi = new Octokit({ auth: process.env.ORG_READ_TOKEN });
+            async function members(team_slug) {
+              return await orgApi.paginate(orgApi.rest.teams.listMembersInOrg, {
+                org, team_slug, per_page: 100
+              });
+            }
+
+            const domainMembers = await members(domainTeam);
+            const governmentMembers = await members("government-members");
+            const domainLogins = new Set(domainMembers.map(user => user.login.toLowerCase()));
+            const eligible = governmentMembers
+              .map(user => user.login)
+              .filter(login => domainLogins.has(login.toLowerCase()))
+              .sort((a, b) => a.localeCompare(b));
+
+            if (!domainLogins.has(actor.toLowerCase())) {
+              core.setFailed(`実行者 @${actor} は @${org}/${domainTeam} のメンバーではありません。`);
+              return;
+            }
+
+            const lines = [
+              "### Reward Voting Preflight",
+              "",
+              `- Work 種別: **${category}**`,
+              `- 審査Domain Team: **${domainTeam}**`,
+              "- Government Team: **government-members**",
+              `- 両Teamに所属する投票資格候補者: **${eligible.length}名**`,
+              "",
+              eligible.length ? eligible.map(login => `- @${login}`).join("\\n") : "該当するメンバーはいません。",
+              "",
+              "> これは投票資格候補者の事前確認です。Contributionスナップショット、投票ウェイト、投票受付、集計、Reward決定は行いません。投票ルールとContribution記録元が確定するまで、結果を拘束力のある決定として扱いません。"
+            ];
+            await github.rest.issues.createComment({
+              ...context.repo,
+              issue_number: issue.number,
+              body: lines.join("\\n")
+            });
