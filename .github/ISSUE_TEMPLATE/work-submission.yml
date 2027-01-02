@@ -1,11 +1,11 @@
-name: Reward 申請
-description: 審査のために, Work完了を申請してください
-title: "[Reward 申請] "
+name: Work 完了報告
+description: Reward 審査のために, Work 完了を報告してください
+title: "[Work 完了報告] "
 body:
   - type: markdown
     attributes:
       value: |
-        完了したWorkをReward審査の対象として提出するためのフォームです。
+        このフォームを記入して, Work 完了報告を提出することで, Work が Reward の審査対象になります。
         開発前の登録や予算申請には使用できません。提出はRewardの承認・支払いを保証しません。
 
   - type: input
