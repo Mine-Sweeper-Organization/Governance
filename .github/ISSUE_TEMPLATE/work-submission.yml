@@ -18,10 +18,10 @@ body:
       required: true
 
   - type: input
-    id: product_repository
+    id: project_repository
     attributes:
-      label: Product / Repository
-      description: 対象プロダクト名とリポジトリURL
+      label: プロジェクト / リポジトリ
+      description: 対象プロジェクト名とリポジトリURL
       placeholder: https://github.com/owner/repository
     validations:
       required: true
