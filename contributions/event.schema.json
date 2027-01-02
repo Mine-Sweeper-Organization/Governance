@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mine-Sweeper-Organization/Governance/blob/main/contributions/event.schema.json",
+  "title": "Project Contribution Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_type",
+    "project_repository_id",
+    "occurred_at",
+    "recorded_at",
+    "contributor",
+    "amount",
+    "reason",
+    "source"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "event_id": { "type": "string", "minLength": 1 },
+    "event_type": {
+      "enum": ["initial_contribution", "work_reward", "adjustment"]
+    },
+    "project_repository_id": { "type": "integer", "minimum": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "recorded_at": { "type": "string", "format": "date-time" },
+    "contributor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["github_user_id", "login"],
+      "properties": {
+        "github_user_id": { "type": "integer", "minimum": 1 },
+        "login": { "type": "string", "minLength": 1 }
+      }
+    },
+    "amount": { "type": "number" },
+    "reason": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "reference"],
+      "properties": {
+        "type": {
+          "enum": ["project_creation", "work_submission", "correction"]
+        },
+        "reference": { "type": "string", "minLength": 1 }
+      }
+    },
+    "related_event_id": { "type": "string" },
+    "recorded_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["github_user_id", "login"],
+      "properties": {
+        "github_user_id": { "type": "integer", "minimum": 1 },
+        "login": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "event_type": { "const": "initial_contribution" } } },
+      "then": {
+        "properties": {
+          "amount": { "const": 100 },
+          "source": { "properties": { "type": { "const": "project_creation" } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "event_type": { "const": "adjustment" } } },
+      "then": {
+        "required": ["related_event_id"],
+        "properties": {
+          "source": { "properties": { "type": { "const": "correction" } } }
+        }
+      }
+    }
+  ]
+}
