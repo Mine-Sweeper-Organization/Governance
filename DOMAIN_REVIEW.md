@@ -12,15 +12,12 @@ Domainは専門的な審査単位です。Projectは予算管理単位です。
 
 - Government Memberであること。
 - Workの種別に対応するDomain Teamに所属していること。
-- 当該Workが属するProjectに参加していること。
 
-Domain Teamに所属していても、当該Projectに参加していないメンバーは、そのWorkの投票対象に含めません。
-
-Projectへの参加資格・参加履歴を確認するための正式な記録方法は、別途定めます。記録の確認ができない場合、推測で投票資格を付与してはなりません。
+当該Workが属するProjectに参加していることは、投票資格の条件ではありません。Projectに参加していないDomain Teamメンバーも投票できます。Projectへの参加・貢献状況は、投票資格の有無ではなく、投票ウェイトの加重に反映します。
 
 ## 3. 投票ウェイト
 
-投票ウェイトは、各投票資格者の当該Projectにおける累積Contributionを基礎として算定します。
+Government MemberであるDomain Teamの全メンバーが投票権を持ち、そのうち当該Projectにおける累積Contributionがあるメンバーの投票権は、その累積Contributionに応じて加重します。Projectに参加していないメンバーの投票権も維持されます。
 
 - 累積Contributionは、当該Projectへの参加開始から投票開始時点までに確定したContributionの合計とします。
 - 投票開始時点で確定している数値をスナップショットとして保存します。
@@ -28,11 +25,9 @@ Projectへの参加資格・参加履歴を確認するための正式な記録�
 - 投票開始後に確定したContributionは、進行中の投票のウェイトに反映しません。
 - 投票開始後は、投票終了までスナップショットを変更しません。
 
-各メンバーのウェイトは、投票資格者全員の累積Contribution合計に対する当該メンバーの累積Contributionの割合とします。
+投票ウェイトの具体的な算式、およびProject累積Contributionがないメンバーの基本ウェイトは、別途定めます。Government MemberであるDomain Teamメンバー全員の投票権を確保したうえで、Projectへの累積Contributionが投票にどの程度加重されるかを定義します。
 
-投票ウェイト = 個人のProject累積Contribution ÷ 投票資格者全員のProject累積Contribution合計
-
-累積Contributionの記録元、確定条件、訂正手続き、および投票資格者全員の累積Contribution合計が0の場合の取扱いは、実装前に定めます。これらが確認できない状態では、加重投票を開始してはなりません。
+累積Contributionの記録元、確定条件、訂正手続きも実装前に定めます。これらが確認できない状態では、加重投票を自動化してはなりません。
 
 ## 4. 投票開始時のスナップショット
 
@@ -42,7 +37,8 @@ Projectへの参加資格・参加履歴を確認するための正式な記録�
 - 審査担当Domain Team
 - 投票開始日時および投票終了日時
 - 投票資格者のGitHubアカウント
-- 各投票資格者のProject累積Contribution
+- Government MemberであるDomain Teamの全投票資格者
+- 各投票資格者のProject累積Contribution（Contributionがない場合は0として記録）
 - 各投票資格者の投票ウェイト
 - Contribution記録の参照元と、その時点の識別情報（記録ID、コミットSHA、または同等の参照情報）
 - スナップショット作成者
@@ -76,7 +72,6 @@ Issueコメントは編集・削除が可能なため、確定した決定記録
 
 次の事項が整うまでは、投票資格・ウェイトの自動判定や自動集計を有効化しません。
 
-- Project参加者を確認できる正式な記録
 - Project別の累積Contributionを確認できる信頼できる記録元
 - Domain Teamメンバーシップを取得・検証する権限
 - 投票方式、可決閾値、定足数、投票期間などの確定ルール
