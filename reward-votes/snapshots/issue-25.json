@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "snapshot_type": "reward_voting_contribution_snapshot",
+  "status": "snapshot_prepared_not_voting",
+  "issue": {
+    "repository": "Mine-Sweeper-Organization/Governance",
+    "number": 25,
+    "url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/25"
+  },
+  "project": {
+    "repository_id": 1520779732,
+    "full_name": "Mine-Sweeper-Organization/Governance",
+    "html_url": "https://github.com/Mine-Sweeper-Organization/Governance"
+  },
+  "domain_team": "domain-development",
+  "government_team": "government-member",
+  "created_at": "2027-01-02T15:05:39.028Z",
+  "created_by": {
+    "github_user_id": 334566816,
+    "login": "inforlust"
+  },
+  "voting_period_days": 14,
+  "reward_proposal": {
+    "record_path": "reward-votes/proposals/issue-25/comment-8309736148.json",
+    "currency": "JPY",
+    "amount": 1,
+    "proposed_at": "2027-01-02T15:05:10.000Z",
+    "proposed_by": {
+      "github_user_id": 334566816,
+      "login": "inforlust"
+    },
+    "comment_id": 8309736148
+  },
+  "ledger": {
+    "repository": "Mine-Sweeper-Organization/Governance",
+    "branch": "main",
+    "commit_sha": "c316e19012b1030cc88f7d5d0a3814626c0c04fc2e150caf32307cfb59ee491f",
+    "event_count": 1,
+    "excluded_current_work_event_ids": []
+  },
+  "contribution_total_among_eligible_voters": 100,
+  "voters": [
+    {
+      "github_user_id": 334566816,
+      "login": "inforlust",
+      "contribution": 100,
+      "weight": 1
+    }
+  ],
+  "weight_rule": {
+    "equal_share": 0.5,
+    "contribution_proportional_share": 0.5,
+    "formula": "0.5 / N + 0.5 * C_i / sum(C_j)"
+  },
+  "note": "このSnapshotはReward Proposalに対する投票用です。投票ウェイトとContribution台帳の基準時点を固定し、Snapshotの確定後にVoteを開始します。"
+}
