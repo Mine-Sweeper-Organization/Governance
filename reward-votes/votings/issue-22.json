@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "record_type": "reward_voting_open",
+  "status": "open",
+  "issue": {
+    "repository": "Mine-Sweeper-Organization/Governance",
+    "number": 22,
+    "url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/22"
+  },
+  "project": {
+    "repository_id": 1520779732,
+    "full_name": "Mine-Sweeper-Organization/Governance",
+    "html_url": "https://github.com/Mine-Sweeper-Organization/Governance"
+  },
+  "domain_team": "domain-development",
+  "reward_proposal": {
+    "record_path": "reward-votes/proposals/issue-22/comment-8308920110.json",
+    "currency": "JPY",
+    "amount": 1000,
+    "proposed_at": "2027-01-02T14:21:34.000Z",
+    "proposed_by": {
+      "github_user_id": 334566816,
+      "login": "inforlust"
+    },
+    "comment_id": 8308920110
+  },
+  "snapshot_path": "reward-votes/snapshots/issue-22.json",
+  "snapshot_ledger_commit_sha": "467869592cb9612ac9a673ecb73280ad5a1e5c9c61aab91f421337a10c778278",
+  "opened_by": {
+    "github_user_id": 334566816,
+    "login": "inforlust"
+  },
+  "started_at": "2027-01-02T14:23:58.117Z",
+  "ends_at": "2027-01-16T14:23:58.117Z",
+  "voting_period_days": 14,
+  "ballot_commands": {
+    "yes": "/reward-vote yes",
+    "no": "/reward-vote no",
+    "abstain": "/reward-vote abstain"
+  }
+}
