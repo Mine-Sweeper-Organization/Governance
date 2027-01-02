@@ -6,7 +6,9 @@ on:
   schedule:
     - cron: "*/15 * * * *"
 
-permissions: {}
+permissions:
+  contents: write
+  issues: write
 
 # Vote records are append-only commits to main. Serialize workflow runs so
 # simultaneous comments and scheduled closing do not race on the same ref.
@@ -26,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Create Governance automation token
+        if: github.event_name == 'issue_comment' && (github.event.comment.body == '/reward-vote open' || startsWith(github.event.comment.body, '/reward-vote propose '))
         id: app-token
         uses: actions/create-github-app-token@v1
         with:
@@ -40,9 +43,9 @@ jobs:
       - name: Process vote, open voting, or close expired voting
         uses: actions/github-script@v7
         env:
-          ORG_READ_TOKEN: ${{ steps.app-token.outputs.token }}
+          ORG_READ_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
         with:
-          github-token: ${{ steps.app-token.outputs.token }}
+          github-token: ${{ steps.app-token.outputs.token || github.token }}
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
