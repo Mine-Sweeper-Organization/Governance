@@ -47,6 +47,7 @@ jobs:
             const now = new Date();
             const nowIso = now.toISOString();
 
+            try {
             async function readJson(path) {
               try {
                 const response = await api.repos.getContent({ owner, repo, path, ref: "main" });
@@ -364,3 +365,19 @@ jobs:
             await postIssueComment(issueNumber,
               `@ ${comment.user.login} の投票（**${labels[choice]}**）を記録しました。投票期間内であれば、再投票で変更できます。`
             );
+            } catch (error) {
+              const message = error instanceof Error ? error.message : String(error);
+              if (context.eventName === "issue_comment" && context.payload?.issue?.number) {
+                try {
+                  await api.issues.createComment({
+                    owner,
+                    repo,
+                    issue_number: context.payload.issue.number,
+                    body: `Reward Voting Workflowでエラーが発生しました。処理は完了していません。\n\n\`\`\`text\n${message}\n\`\`\``
+                  });
+                } catch (commentError) {
+                  core.warning(`エラー通知コメントも投稿できませんでした: ${commentError.message}`);
+                }
+              }
+              core.setFailed(message);
+            }
