@@ -37,7 +37,6 @@ Government MemberであるDomain Teamの全メンバーが投票権を持ちま�
 - 審査担当Domain Team
 - 投票開始日時および投票終了日時
 - 投票資格者のGitHubアカウント
-- Government MemberであるDomain Teamの全投票資格者
 - 各投票資格者のProject累積Contribution（Contributionがない場合は0として記録）
 - 各投票資格者の投票ウェイト
 - Contribution記録の参照元と、その時点の識別情報（記録ID、コミットSHA、または同等の参照情報）
