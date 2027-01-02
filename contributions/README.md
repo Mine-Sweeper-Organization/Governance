@@ -11,7 +11,6 @@ contributions/
   README.md
   event.schema.json
   projects/
-    README.md
     <github-repository-id>/
       project.json
       events/
@@ -42,7 +41,9 @@ Project作成者をGitHub APIで確定できない場合や、Repository情報�
 
 あるアカウントのProject累積Contributionは、当該Project確定済イベントのContributionの差分をGitHub User IDごとに合計した値です。投票スナップショットでは、投票資格者全員を記録し、台帳にContributionがないアカウントは0として扱います。
 
-Reward投票のウェイト計算では、審査対象Work自身に由来するContributionイベントを除外します。投票開始時点より後に追加されたイベントも除外します。
+Reward投票のウェイト計算では、審査対象Work自身に由来するContributionイベントを除外します。投票開始後に追加されたイベントも除外します。
+
+Snapshot Workflowは、台帳を読み込む前にGovernance `main` のコミットSHAを固定します。Snapshotには参照SHA、投票資格者のGitHub User ID、Contribution、算出ウェイト、審査対象Workとして除外したイベントIDを保存します。イベントの `source.reference` は、関連するWork SubmissionのIssue番号またはIssue URLを記録してください。
 
 ## 監査と保護
 

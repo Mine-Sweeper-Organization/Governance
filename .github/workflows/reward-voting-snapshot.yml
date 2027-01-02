@@ -1,0 +1,256 @@
+name: Reward Voting Contribution Snapshot
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  snapshot:
+    if: github.event.issue.pull_request == null && github.event.comment.body == '/reward-vote snapshot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create organization-read token
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.ORG_APP_ID }}
+          private-key: ${{ secrets.ORG_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-members: read
+
+      - name: Build immutable Contribution snapshot
+        uses: actions/github-script@v7
+        env:
+          ORG_READ_TOKEN: ${{ steps.app-token.outputs.token }}
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issue = context.payload.issue;
+            const actor = context.payload.comment.user.login;
+            const body = issue.body || "";
+
+            const category = body.match(/### Work\s*種別\s*\r?\n+([^\r\n]+)/)?.[1]?.trim();
+            const projectInput = body.match(/### プロジェクト\s*\/\s*リポジトリ\s*\r?\n+([^\r\n]+)/)?.[1]?.trim();
+            const routes = {
+              "開発": "domain-development",
+              "デザイン": "domain-design",
+              "文書": "domain-documentation",
+              "調査": "domain-research",
+              "テスト": "domain-testing",
+              "インフラ": "domain-infrastructure",
+              "保守": "domain-maintenance",
+              "翻訳": "domain-translation",
+              "その他": "domain-coordination"
+            };
+            const domainTeam = routes[category];
+            if (!domainTeam) throw new Error(`Work種別を判定できません: ${category || "(未入力)"}`);
+            if (!projectInput) throw new Error("Work Submissionからプロジェクト / リポジトリを取得できません。");
+
+            const projectUrlMatch = projectInput.match(/https?:\/\/github\.com\/([^\s/]+)\/([^\s/#?]+)/i);
+            if (!projectUrlMatch) throw new Error("Project欄には https://github.com/owner/repository の形式でURLを記載してください。");
+            const projectOwner = projectUrlMatch[1];
+            const projectRepo = projectUrlMatch[2].replace(/\.git$/i, "");
+            const projectResponse = await github.rest.repos.get({ owner: projectOwner, repo: projectRepo });
+            const project = projectResponse.data;
+            const projectId = project.id;
+
+            async function teamMembers(slug) {
+              const result = [];
+              let page = 1;
+              while (true) {
+                const response = await fetch(`https://api.github.com/orgs/${encodeURIComponent(owner)}/teams/${encodeURIComponent(slug)}/members?per_page=100&page=${page}`, {
+                  headers: {
+                    authorization: `Bearer ${process.env.ORG_READ_TOKEN}`,
+                    accept: "application/vnd.github+json",
+                    "X-GitHub-Api-Version": "2022-11-28"
+                  }
+                });
+                if (!response.ok) throw new Error(`Team member API failed (${response.status}) for ${slug}: ${await response.text()}`);
+                const members = await response.json();
+                result.push(...members);
+                if (members.length < 100) break;
+                page++;
+              }
+              return result;
+            }
+
+            const [domainMembers, governmentMembers] = await Promise.all([
+              teamMembers(domainTeam),
+              teamMembers("government-member")
+            ]);
+            const domainIds = new Set(domainMembers.map(user => user.id));
+            const eligible = governmentMembers
+              .filter(user => domainIds.has(user.id))
+              .sort((a, b) => a.id - b.id);
+            if (!domainIds.has(context.payload.comment.user.id)) {
+              throw new Error(`実行者 @${actor} は @${owner}/${domainTeam} のメンバーではありません。`);
+            }
+            if (eligible.length === 0) throw new Error("投票資格者がいません。");
+
+            // Pin every read to one immutable main-branch commit.
+            const refResponse = await github.rest.git.getRef({ owner, repo, ref: "heads/main" });
+            const ledgerSha = refResponse.data.object.sha;
+            const treeResponse = await github.rest.git.getTree({
+              owner, repo, tree_sha: ledgerSha, recursive: "1"
+            });
+            if (treeResponse.data.truncated) throw new Error("Contribution台帳のGit treeが切り詰められています。安全のため停止します。");
+            const entries = new Map(treeResponse.data.tree.map(item => [item.path, item]));
+            const projectPath = `contributions/projects/${projectId}/project.json`;
+            const projectEntry = entries.get(projectPath);
+            if (!projectEntry || projectEntry.type !== "blob") {
+              throw new Error(`Project台帳が見つかりません: ${projectPath}`);
+            }
+
+            async function readJsonBlob(entry, label) {
+              const response = await github.rest.git.getBlob({ owner, repo, file_sha: entry.sha });
+              const raw = Buffer.from(response.data.content, "base64").toString("utf8");
+              try { return JSON.parse(raw); }
+              catch { throw new Error(`${label} のJSONが壊れています。`); }
+            }
+
+            const projectRecord = await readJsonBlob(projectEntry, projectPath);
+            if (Number(projectRecord.repository_id) !== projectId) {
+              throw new Error("project.jsonのrepository_idがGitHub Repository IDと一致しません。");
+            }
+            const eventsPrefix = `contributions/projects/${projectId}/events/`;
+            const eventEntries = [...entries.entries()]
+              .filter(([path, entry]) => path.startsWith(eventsPrefix) && path.endsWith(".json") && entry.type === "blob")
+              .sort(([a], [b]) => a.localeCompare(b));
+            if (eventEntries.length === 0) throw new Error("Contributionイベントがありません。");
+
+            const sums = new Map();
+            const eventIds = new Set();
+            const excluded = [];
+            for (const [path, entry] of eventEntries) {
+              const event = await readJsonBlob(entry, path);
+              const required = ["schema_version", "event_id", "event_type", "project_repository_id", "recorded_at", "contributor", "amount", "reason", "source"];
+              for (const key of required) if (!(key in event)) throw new Error(`${path}: 必須項目 ${key} がありません。`);
+              if (event.schema_version !== 1 || Number(event.project_repository_id) !== projectId) throw new Error(`${path}: schema_versionまたはProject IDが不正です。`);
+              if (eventIds.has(event.event_id)) throw new Error(`重複したevent_id: ${event.event_id}`);
+              eventIds.add(event.event_id);
+              if (!Number.isInteger(event.contributor.github_user_id) || event.contributor.github_user_id <= 0) throw new Error(`${path}: GitHub User IDが不正です。`);
+              if (typeof event.amount !== "number" || !Number.isFinite(event.amount)) throw new Error(`${path}: amountが数値ではありません。`);
+              if (!event.source || typeof event.source.reference !== "string") throw new Error(`${path}: source.referenceがありません。`);
+
+              const ref = event.source.reference.trim();
+              const isCurrentWork = ref === String(issue.number)
+                || ref === `#${issue.number}`
+                || ref === `https://github.com/${owner}/${repo}/issues/${issue.number}`
+                || ref === `https://github.com/${owner}/${repo}/issues/${issue.number}/`;
+              if (isCurrentWork) {
+                excluded.push(event.event_id);
+                continue;
+              }
+              const userId = event.contributor.github_user_id;
+              sums.set(userId, (sums.get(userId) || 0) + event.amount);
+            }
+
+            const voterRows = eligible.map(user => {
+              const contribution = sums.get(user.id) || 0;
+              if (contribution < 0) throw new Error(`@ ${user.login} の累積Contributionが負数です。`);
+              return {
+                github_user_id: user.id,
+                login: user.login,
+                contribution
+              };
+            });
+            const contributionTotal = voterRows.reduce((sum, row) => sum + row.contribution, 0);
+            if (!(contributionTotal > 0)) throw new Error("投票資格者のContribution合計が0です。投票スナップショットを作成できません。");
+
+            const voterCount = voterRows.length;
+            for (const row of voterRows) {
+              row.weight = (0.5 / voterCount) + (0.5 * row.contribution / contributionTotal);
+            }
+
+            const now = new Date().toISOString();
+            const snapshot = {
+              schema_version: 1,
+              snapshot_type: "reward_voting_contribution_snapshot",
+              status: "snapshot_prepared_not_voting",
+              issue: {
+                repository: `${owner}/${repo}`,
+                number: issue.number,
+                url: issue.html_url
+              },
+              project: {
+                repository_id: projectId,
+                full_name: project.full_name,
+                html_url: project.html_url
+              },
+              domain_team: domainTeam,
+              government_team: "government-member",
+              created_at: now,
+              created_by: { github_user_id: context.payload.comment.user.id, login: actor },
+              voting_period_days: 14,
+              ledger: {
+                repository: `${owner}/${repo}`,
+                branch: "main",
+                commit_sha: ledgerSha,
+                event_count: eventEntries.length,
+                excluded_current_work_event_ids: excluded
+              },
+              contribution_total_among_eligible_voters: contributionTotal,
+              voters: voterRows,
+              weight_rule: {
+                equal_share: 0.5,
+                contribution_proportional_share: 0.5,
+                formula: "0.5 / N + 0.5 * C_i / sum(C_j)"
+              },
+              note: "この記録はContributionと投票資格者のスナップショットです。投票受付はまだ開始していません。"
+            };
+
+            const snapshotPath = `reward-votes/snapshots/issue-${issue.number}.json`;
+            if (entries.has(snapshotPath)) throw new Error(`このIssueのスナップショットは既に存在します: ${snapshotPath}`);
+
+            const branch = `reward-vote-snapshot/issue-${issue.number}`;
+            try {
+              await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: ledgerSha });
+            } catch (error) {
+              throw new Error(`スナップショット用ブランチを作成できません: ${error.message}`);
+            }
+            await github.rest.repos.createOrUpdateFileContents({
+              owner, repo, path: snapshotPath, branch,
+              message: `Add Contribution snapshot for Work #${issue.number}`,
+              content: Buffer.from(JSON.stringify(snapshot, null, 2) + "\n").toString("base64")
+            });
+
+            const pr = await github.rest.pulls.create({
+              owner, repo,
+              title: `Contribution snapshot for Work #${issue.number}`,
+              head: branch,
+              base: "main",
+              body: [
+                "## Contribution Snapshot",
+                "",
+                `- Work Submission: #${issue.number}`,
+                `- Project: ${project.full_name} (Repository ID: ${projectId})`,
+                `- Ledger commit: \`${ledgerSha}\``,
+                `- Eligible voters: ${voterCount}`,
+                `- Eligible voters' Contribution total: ${contributionTotal}`,
+                "",
+                "このPRは投票開始前のスナップショット記録です。マージ後も、このJSONを投票ウェイトの確定値として使用します。投票受付そのものは開始しません。",
+                "",
+                "自動生成された記録をレビューしてください。"
+              ].join("\n")
+            });
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: issue.number,
+              body: [
+                "### Contribution Snapshot Prepared",
+                "",
+                `- Project: **${project.full_name}**`,
+                `- 投票資格者: **${voterCount}名**`,
+                `- 資格者の累積Contribution合計: **${contributionTotal}**`,
+                `- 台帳コミット: \`${ledgerSha}\``,
+                `- Snapshot PR: #${pr.data.number}`,
+                "",
+                "このPRを確認・マージするとスナップショット記録が確定します。**この処理だけでは投票受付は開始されません。**"
+              ].join("\n")
+            });
