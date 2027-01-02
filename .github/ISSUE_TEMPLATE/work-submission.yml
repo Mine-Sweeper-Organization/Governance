@@ -6,13 +6,13 @@ body:
     attributes:
       value: |
         このフォームを記入して, Work 完了報告を提出することで, Work が Reward の審査対象になります。
-        開発前の登録や予算申請には使用できません。提出はRewardの承認・支払いを保証しません。
+        Work 完了報告の提出は Reward の承認・支払いを保証しません。
 
   - type: input
     id: work_title
     attributes:
-      label: Work名
-      description: 完了したWorkの名称
+      label: Work 名称
+      description: Workの名称
       placeholder: 例：設定画面のアクセシビリティ改善
     validations:
       required: true
@@ -29,8 +29,8 @@ body:
   - type: dropdown
     id: work_category
     attributes:
-      label: Work種別
-      description: Workの種別を選択してください。複数分野にまたがる場合は最も近しいものを選び、詳細をWork内容に記載してください。
+      label: Work 種別
+      description: Work の種別を選択してください。複数分野にまたがる場合は最も近しいものを選び、詳細を Work 内容に記載してください。
       options:
         - 開発
         - デザイン
@@ -47,31 +47,31 @@ body:
   - type: textarea
     id: contributors
     attributes:
-      label: Contributors
-      description: ContributorごとにGitHubアカウントと担当・貢献内容を記載してください。複数人の場合は全員の名前と貢献内容を記載してください。
+      label: Contributor
+      description: Contributor ごとに GitHub アカウントと担当作業を記載してください。複数人で完了した Work の場合は全員のアカウント名と担当作業を記載してください。
       placeholder: |
-        - @username — 担当・貢献内容
-        - @username — 担当・貢献内容
+        - @username — 担当作業
+        - @username — 担当作業
     validations:
       required: true
 
   - type: textarea
     id: work_description
     attributes:
-      label: Work内容
-      description: 実施した内容、解決した課題、実現・改善したことをまとめて記載してください。
+      label: Work 概要
+      description: 実施した Work の内容、解決した問題、実現・改善した点をまとめて記載してください。
       placeholder: |
         - 実施内容：
-        - 解決した課題：
-        - 実現・改善したこと：
+        - 解決した問題：
+        - 実現・改善した点：
     validations:
       required: true
 
   - type: textarea
     id: deliverables
     attributes:
-      label: 成果物・参照リンク
-      description: 完成した成果物と、その内容を第三者が確認できるリンクを記載してください。Pull Request以外の成果物も提出できます。
+      label: 成果物参照用リンク
+      description: 成果物と、その内容を第三者が確認できるリンクを記載してください。Pull Request 以外の成果物も提出できます。
       placeholder: |
         - Pull Request / Commit:
         - Documentation / Design:
@@ -83,10 +83,10 @@ body:
   - type: textarea
     id: reward_distribution
     attributes:
-      label: Reward分配申請 (任意)
-      description: 複数ContributorへのReward分配を希望する場合、Contributorごとの貢献度合と算定理由を記載してください。貢献度合は全Contributor分の合計が100%になるように入力してください。金額の指定は不要です。
+      label: Reward 分配申請 (任意)
+      description: 複数 Contributor への Reward の分配を希望する場合、Contributor ごとの貢献度合を記載してください。貢献度合は全 Contributor 分の合計が 100 %になるように入力してください。
       placeholder: |
-        | Contributor | 貢献度合 (%) | 算定理由 |
+        | Contributor | 貢献度合 (%) | 
         |---|---:|---|
         | @username |  |  |
         | @username |  |  |
@@ -95,14 +95,14 @@ body:
     id: additional_notes
     attributes:
       label: 追加情報 (任意)
-      description: Reward審査にあたって共有すべき補足情報など。
+      description: Reward 審査にあたって, Goverment に共有すべき補足情報などを記載してください。
       render: markdown
 
   - type: checkboxes
     id: declaration
     attributes:
       label: 確認
-      description: 提出前に確認してください。
+      description: 提出前に以下の事項を確認してください。
       options:
-        - label: 本申請は完了したWorkをReward審査の対象として提出するものであり、Rewardの承認・支払いはGovernment所定の手続きによって決定されることを理解しています。
+        - label: 本申請によって, 私は, Work の完了報告を Reward の審査対象として提出します。私は, Reward の承認・支払いが Government 所定の手続きによって決定されることを理解しています。
           required: true
