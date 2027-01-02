@@ -1,36 +1,36 @@
 # TreasuryとReward（初期草案）
 
-## 1. Treasury
+## 1. Contribution Treasury
 
-DAO Treasuryは、財団等から拠出された資金を管理し、DAOの決定に従ってプロジェクトやWorkへの報酬を配分するための資金プールです。
+Contribution Treasuryは、Inforlust財団から拠出された資金を管理し、Govermentの決定に従ってプロジェクト予算を配分するための資金プールです。
 
-財団はTreasuryに資金を拠出します。Treasuryの配分方針や個別Rewardの承認は、定められたDAOのガバナンス手続きに従います。
+当財団が、Contribution Treasuryに拠出した資金は、定められたGovermentのガバナンス手続きに従い、各プロジェクトに配分されます。
 
 ## 2. Reward方式
 
-基本方式として、完了した具体的なWorkに対して報酬を付与するReward方式を採用する方向です。
+Reward方式とは、完了したWorkに対して、Contributorに報酬を付与する報酬体系です。
 
-- 貢献者はWorkを実施し、成果物を提出します。
+- Contributorは、Workを実施します。
 - 報酬を希望する場合、完了したWorkに対してRewardを申請します。
-- DAOは、成果、作業範囲、品質、Treasuryの予算状況など、事前に公開された基準に基づいて審査します。
-- 承認された場合、Treasuryから報酬を支払います。
+- Govermentは、成果、作業範囲、品質、Contribution Treasuryの予算状況など、事前に公開された基準に基づいて、Workを審査します。
+- Govermentは、承認されたWorkに、Contribution Treasuryから報酬を支払います。
 
-## 3. 報酬の保証ではないこと
+## 3. 報酬の保証がないこと
 
-Workを開始したこと、Issueを作成したこと、または成果物を提出したことだけで、報酬が保証されるものではありません。
+Workを開始したこと、Issueを作成したこと、または成果物を提出した事実は、報酬を保証しません。
 
-報酬は、完了したWorkの評価と承認を経て決定されます。報酬を希望しない貢献や、Treasuryの対象としない活動も妨げません。
+報酬は、完了したWorkが評価され、承認を経て、支給が決定されます。なお、Mine-Sweeper Organizationは、報酬を希望しないContributionや、Contribution Treasuryの対象でない活動を妨げません。
 
 ## 4. 予算と承認
 
-Treasuryからの支出は、利用可能な予算とDAOの承認に従います。個別のRewardは、承認された予算の範囲内で処理されることを基本とします。
+Contribution Treasuryからの支出は、利用可能な予算とGovermentの承認に制約されます。
 
 予算枠の設定、個別申請の審査、支払いの実行、会計記録の公開方法は、透明性と検証可能性を確保するよう設計します。
 
-## 5. 財団との関係
+## 5. Inforlust財団との関係
 
-財団は資金拠出元および法的責任主体としての役割を持ちますが、個々のWorkの技術的価値や開発方針を日常的に指揮するものではありません。財団とDAOの権限分担は [FOUNDATION.md](FOUNDATION.md) を参照してください。
+当財団は資金拠出元および法的責任主体としての役割を持ちますが、個々のプロジェクトの技術的価値や開発方針を指揮しません。当財団とGovermentの権限分担は [FOUNDATION.md](FOUNDATION.md) に記載しています。
 
 ## 6. 未決定事項
 
-Rewardの申請フォーマット、評価基準、金額の決定方法、審査期間、異議申立て、支払い方法、Treasuryの会計・監査方式は未決定です。これらは制度の実装前に別途明文化します。
+Rewardの申請フォーマット、評価基準、金額の決定方法、審査期間、異議申立て、支払い方法、Contribution Treasuryの会計・監査方式は未決定です。これらは制度の実装前に別途明文化します。
