@@ -47,7 +47,7 @@ Snapshot PRの作成、マージ、検証のいずれかが失敗した場合、
 
 ## GitHub Appの権限
 
-Reward Voting Workflowは `ORG_APP_ID` と `ORG_APP_PRIVATE_KEY` で認証するGitHub AppのInstallation Tokenを使用します。リポジトリ設定の「Allow GitHub Actions to create and approve pull requests」には依存しません。
+Reward Proposal登録とSnapshot PRの作成・マージには、`ORG_APP_ID` と `ORG_APP_PRIVATE_KEY` で認証するGitHub AppのInstallation Tokenを使用します。通常の投票受付と締切集計は従来どおり `GITHUB_TOKEN` を使用します。Snapshot PRの作成・マージはGitHub App Tokenで行うため、リポジトリ設定の「Allow GitHub Actions to create and approve pull requests」には依存しません。
 
 GitHub Appには次の権限を付与し、Mine-Sweeper-OrganizationへのInstallationにも反映してください。
 
