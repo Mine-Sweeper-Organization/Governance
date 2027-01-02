@@ -2,10 +2,9 @@
 
 ## 1. 目的と本憲章の位置づけ
 
-本憲章は、Inforlust財団からMine-Sweeper Organizationへの資金提供を受けるための基本条件と、財団およびGovernmentの責任・権限の境界を定めます。Governmentが統治上制定する内部規則や個別の運用規則とは区別されます。
-
-
 Mine-Sweeper Organization は、開発者が新しい技術を実践的に試せる開かれた制作環境の構築、並びに、そうした環境によって開発される広告に依存しないソフトウェアのリリースを目的としています。
+
+本憲章は、Inforlust財団からMine-Sweeper Organizationへの資金提供を受けるための基本条件と、財団およびGovernmentの責任・権限の境界を定めます。Governmentが統治上制定する内部規則や個別の運用規則とは区別されます。
 
 ## 2. 基本理念
 
