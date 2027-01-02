@@ -1,7 +1,7 @@
 # Contribution events
 
-このディレクトリにContributionイベントを一件ずつ追加します。
+このディレクトリにContributionイベントを1件ずつ追加します。
 
-ファイル名は一意なイベントIDにし、既存ファイルは編集・削除しません。イベントのJSON形式はリポジトリ直下の`contributions/event.schema.json`を参照してください。
+ファイル名は一意なイベントIDにし、既存ファイルは編集・削除できません。イベントのJSON形式はリポジトリ直下の`contributions/event.schema.json`を参照します。
 
-初期登録時には、Project作成者に100 Contributionを付与する`initial_contribution`イベントを必ず一件作成します。重複登録を防ぐため、Repository IDと初期イベントの存在を確認してから追加してください。
+初期登録時には、Project作成者に100 Contributionを付与する`initial_contribution`イベントを必ず1件作成します。重複登録を防ぐため、Repository IDと初期イベントの存在を確認してからでないと追加できません。
