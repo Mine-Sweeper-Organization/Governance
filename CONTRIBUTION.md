@@ -17,7 +17,7 @@ Workは、目的、成果物、関連するプロダクト、完了条件など�
 3. 制作・実装を進める。
 4. 完了したWorkを記録し、レビュー可能な状態にする。
 5. 完了したWorkに対してRewardを申請する。
-6. Govermentが所定の手続きでWorkを評価し、DAO Treasuryを通じて、資金を配分する。
+6. Governmentが所定の手続きでWorkを評価し、Contribution Treasuryを通じて、資金を配分する。
 
 ## 4. Reward方式
 
