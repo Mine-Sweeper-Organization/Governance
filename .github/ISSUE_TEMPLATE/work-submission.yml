@@ -1,6 +1,6 @@
-name: Work 申請
-description: Submit completed work for Reward consideration.
-title: "[Work申請] "
+name: Reward 申請
+description: 審査のために, Work完了を申請してください
+title: "[Reward 申請] "
 body:
   - type: markdown
     attributes:
