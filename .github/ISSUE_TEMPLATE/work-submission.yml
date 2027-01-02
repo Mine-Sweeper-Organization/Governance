@@ -29,18 +29,18 @@ body:
   - type: dropdown
     id: work_category
     attributes:
-      label: Work Category
-      description: 主なワークの分野を選択してください。複数分野にまたがる場合は最も近いものを選び、詳細を説明欄に記載してください。
+      label: Work種別
+      description: Workの種別を選択してください。複数分野にまたがる場合は最も近しいものを選び、詳細を説明欄に付記してください。
       options:
-        - Development
-        - Design
-        - Documentation
-        - Research
-        - Testing
-        - Infrastructure
-        - Maintenance
-        - Translation
-        - Other
+        - 開発
+        - デザイン
+        - 文書
+        - 調査
+        - テスト
+        - インフラ
+        - 保守
+        - 翻訳
+        - その他
     validations:
       required: true
 
@@ -48,7 +48,7 @@ body:
     id: contributors
     attributes:
       label: Contributors
-      description: 貢献者ごとにGitHubアカウントと担当・貢献内容を記載してください。複数人の場合は全員を記載してください。
+      description: ContributorごとにGitHubアカウントと担当・貢献内容を記載してください。複数人の場合は全員の名前を記載してください。
       placeholder: |
         - @username — 担当・貢献内容
         - @username — 担当・貢献内容
@@ -58,7 +58,7 @@ body:
   - type: textarea
     id: work_description
     attributes:
-      label: Description of Work
+      label: Work内容
       description: 何を実施し、どのような課題を解決したかを説明してください。
       placeholder: 実施内容と背景
     validations:
@@ -67,8 +67,8 @@ body:
   - type: textarea
     id: deliverables
     attributes:
-      label: Deliverables
-      description: 完成した成果物と、それを確認できるリンクを記載してください。Pull Request以外の成果物も提出できます。
+      label: 成果物
+      description: 完成した成果物と、成果物を確認できるリンクを記載してください。Pull Request以外の成果物も提出できます。
       placeholder: |
         - Pull Request / Commit:
         - Documentation / Design:
@@ -89,35 +89,28 @@ body:
     validations:
       required: true
 
-  - type: input
-    id: requested_reward
-    attributes:
-      label: Requested Reward (optional)
-      description: 希望する報酬額と通貨単位を記載してください。空欄でも提出できます。
-      placeholder: 例：100 USD / 15,000 JPY
-
   - type: textarea
     id: reward_distribution
     attributes:
-      label: Proposed Reward Distribution (optional)
-      description: 複数Contributorへの配分希望がある場合、Contributorごとの希望額と理由を記載してください。
+      label: Reward分配申請 (任意)
+      description: 複数ContributorへのRewardの分配を希望する場合、Contributorごとの貢献度合と算定理由を記載してください。貢献度合は合計が100になるように入力してください。
       placeholder: |
-        | Contributor | Requested Amount | Reason |
+        | Contributor | 貢献度合 | 算定理由 |
         |---|---:|---|
         | @username |  |  |
 
   - type: textarea
     id: additional_notes
     attributes:
-      label: Additional Notes (optional)
-      description: 報酬に関する補足事項、審査にあたって共有すべき情報など。
+      label: 追加情報 (任意)
+      description: Rewardに関する補足事項、審査にあたって共有すべき情報など。
       render: markdown
 
   - type: checkboxes
     id: declaration
     attributes:
-      label: Declaration
+      label: 確認
       description: 提出前に確認してください。
       options:
-        - label: このSubmissionは達成済みのWorkをReward審査の対象として提出するものであり、Rewardの承認・支払いはGovernment所定の手続きによって決定されることを理解しています。
+        - label: 本申請は完了WorkをReward審査の対象として提出するものであり、私は、Rewardの承認・支払いはGovernment所定の手続きによって決定されることを理解しています。
           required: true
