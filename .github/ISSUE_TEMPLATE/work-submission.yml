@@ -71,7 +71,7 @@ body:
     id: deliverables
     attributes:
       label: 成果参照用リンク
-      description: 成果物と、その内容を第三者が確認できるリンクを記載してください。Pull Request 以外の成果物も提出できます。
+      description: 成果と、その内容を第三者が確認できるリンクを記載してください。Pull Request 以外の成果も報告できます。
       placeholder: |
         - Pull Request / Commit:
         - Documentation / Design:
