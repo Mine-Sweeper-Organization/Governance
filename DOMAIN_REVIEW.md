@@ -10,8 +10,10 @@ Domainは専門的な審査単位です。Projectは予算管理単位です。
 
 投票資格を持つのは、次の両方を満たすメンバーです。
 
-- Government Memberであること。
-- Workの種別に対応するDomain Teamに所属していること。
+- Organization Team `government-members` に所属するGovernment Memberであること。
+- Workの種別に対応するDomain Team（`domain-*`）に所属していること。
+
+GitHub Actionsによる資格確認では、この2つのTeamの所属状況を照合します。
 
 当該Workが属するProjectに参加していることは、投票資格の条件ではありません。Projectに参加していないDomain Teamメンバーも投票できます。Projectへの参加・貢献状況は、投票資格の有無ではなく、投票ウェイトの加重に反映されます。
 
