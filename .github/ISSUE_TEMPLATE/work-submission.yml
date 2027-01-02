@@ -76,7 +76,7 @@ body:
         - Pull Request / Commit:
         - Documentation / Design:
         - Demo / Release:
-        - Other references:
+        - その他のリンク:
     validations:
       required: true
 
