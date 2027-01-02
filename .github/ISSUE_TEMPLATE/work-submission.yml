@@ -1,18 +1,18 @@
 name: Work Submission
 description: Submit completed work for Reward consideration.
-title: "[Work Submission] "
+title: "[Work申請] "
 body:
   - type: markdown
     attributes:
       value: |
-        完了したWorkをReward審査の対象として提出するフォームです。
-        開発前の登録や予算申請には使用しません。提出はRewardの承認・支払いを保証しません。
+        完了したWorkをReward審査の対象として提出するためのフォームです。
+        開発前の登録や予算申請には使用できません。提出はRewardの承認・支払いを保証しません。
 
   - type: input
     id: work_title
     attributes:
-      label: Work Title
-      description: 達成したワークの名称
+      label: Work名
+      description: 完了したWorkの名称
       placeholder: 例：設定画面のアクセシビリティ改善
     validations:
       required: true
