@@ -2,13 +2,10 @@
 
 ## 現在の実装範囲
 
-GitHub Actionsによる投票資格候補者の事前確認を実装済みです。Contribution台帳のデータ構造もこのリポジトリ内に用意しています。
+GitHub Actionsで次の2つを実装しています。
 
-Issueコメントに次を投稿すると、Work種別に対応するDomain TeamとGovernment Teamの所属を照合します。
-
-```
-/reward-vote preflight
-```
+1. `/reward-vote preflight`: Work種別に対応するDomain TeamとGovernment Teamの所属を照合し、投票資格候補者を表示します。
+2. `/reward-vote snapshot`: 投票開始前の独立処理として、ProjectのContribution台帳と投票資格者を同一のmainコミットから読み込み、累積Contributionとウェイトを計算したスナップショットを作成するPull Requestを開きます。
 
 投票資格は次の両方に所属するメンバーです。
 
@@ -17,7 +14,7 @@ Issueコメントに次を投稿すると、Work種別に対応するDomain Team
 
 コマンド実行者は、該当するDomain Teamのメンバーである必要があります。
 
-**現時点では、preflightは資格候補者を表示するだけで、Contributionスナップショット作成、投票開始、投票受付、集計、Reward決定は行いません。** これらのWorkflowは台帳の運用確認後に段階的に実装します。
+**スナップショット作成と投票受付開始は別の処理です。** Snapshot PRを確認・マージして記録を確定した後、別途投票受付Workflowを実装・実行します。
 
 ## 1. Organization Team
 
@@ -47,7 +44,7 @@ AppをOrganizationにインストールし、次のRepository Actions secretsを
 - `ORG_APP_ID`: GitHub App ID
 - `ORG_APP_PRIVATE_KEY`: GitHub App private key（PEM）
 
-Appは対象Organizationにインストールしてください。RepositoryのIssueコメント投稿には標準の `GITHUB_TOKEN` を使うため、AppにIssues書き込み権限は不要です。
+Appは対象Organizationにインストールしてください。RepositoryのIssueコメント投稿とSnapshot PR作成にはWorkflowの `GITHUB_TOKEN` を使います。
 
 ## 3. Contribution台帳
 
@@ -64,7 +61,34 @@ Project登録時にRepository IDと作成者のGitHub User IDを確認してく�
 
 詳細は [contributions/README.md](contributions/README.md) を参照してください。
 
-## 4. 投票ルール
+## 4. Contribution Snapshotの作成
+
+Work Submission Issueに対し、該当Domain Teamのメンバーが次をコメントします。
+
+```
+/reward-vote snapshot
+```
+
+Workflowは次の処理を行います。
+
+1. Work SubmissionからProject Repository URLとWork種別を取得します。
+2. GitHub APIでProjectの不変Repository IDを確認します。
+3. `government-member` と該当Domain Teamの共通メンバーを、GitHub User IDで特定します。
+4. Governanceの `main` のコミットSHAを固定し、そのコミットに含まれるProject台帳だけを読み込みます。
+5. イベントの必須項目、Project ID、User ID、イベントID重複、数値を検証します。不整合があれば停止します。
+6. 審査対象Work自身を参照するイベントを除外し、投票資格者ごとの累積Contributionを計算します。
+7. 均等配分50%とContribution比例配分50%からウェイトを計算します。
+8. 台帳コミットSHA、資格者、Contribution、ウェイト、除外イベントをJSONに保存し、Snapshot PRを作成します。
+
+Snapshotは次のパスに作成されます。
+
+`reward-votes/snapshots/issue-<Issue番号>.json`
+
+同じIssueについて既存Snapshotがある場合、上書きせず停止します。Snapshot PRをレビュー・マージした後、その記録を投票ウェイトの確定値として使用します。
+
+**このコマンドは投票受付を開始しません。** 投票開始・投票受付・投票集計は別のWorkflowとして実装します。
+
+## 5. 投票ルール
 
 - 投票期間：14日
 - 定足数：投票資格者の2分の1以上（棄権を含み、無投票を含まない）
@@ -76,14 +100,11 @@ Project登録時にRepository IDと作成者のGitHub User IDを確認してく�
 
 算式と詳細は [DOMAIN_REVIEW.md](DOMAIN_REVIEW.md) を参照してください。
 
-## 5. 動作確認
+## 6. 動作確認
 
 1. Work Submission Issueを作成します。
-2. 該当Domain TeamのメンバーがIssueに `/reward-vote preflight` とコメントします。
-3. ActionsがDomain TeamとGovernment Teamの所属を照合し、候補者一覧をIssueに記録します。
+2. 該当Domain TeamのメンバーがIssueに `/reward-vote preflight` とコメントし、資格候補者を確認します。
+3. 同じIssueに `/reward-vote snapshot` とコメントします。
+4. Actionsが作成したSnapshot PRの内容を確認し、問題がなければマージします。
 
-Team slug、Appのインストール、Secretsが正しくない場合、Workflowは失敗します。
-
-## 6. 実装上の次の段階
-
-台帳構造を用いたProject登録・Contributionイベント検証を整備した後、投票開始時スナップショット、投票受付、定足数・加重集計、確定結果の保存をWorkflowに追加します。投票処理は、台帳の不整合やContribution合計0を検出した場合に停止し、推測値で続行しません。
+Team slug、Appのインストール、Secrets、Project台帳が正しくない場合、Workflowは失敗します。
