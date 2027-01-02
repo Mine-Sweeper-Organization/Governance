@@ -1,11 +1,13 @@
 # 財団の役割と公開判断
 
-## 1. Inforlust財団とGoverment
+## 1. Inforlust財団とGovernment
 
-Mine-Sweeper Organizationは、法人として法的責任を負うInforlust財団と、参加者による意思を決定し、Treasuryを通じて資金を配分するGovermentから構成されます。
+本書は、Inforlust財団からMine-Sweeper Organizationへの資金提供に関する条件と、財団の法的責任および公開判断の範囲を定めます。Governmentが統治上制定する内部規則・運用規則そのものを定める文書ではありません。
 
-- **Inforlust財団**：法人としての契約、法令遵守、法的責任、財団名義での公開に係るプロダクトの責任を担います。DAO Treasuryを通じて、Mine-Sweeper Organizationに資金を拠出します。
-- **Goverment**：ガバナンス上の意思決定、資金配分方針、Rewardの承認などを担います。
+Governmentは、Mine-Sweeper Organizationの参加者による集団的な統治・意思決定の仕組みです。特定の役員や少数の執行者のみで構成される執行機関を意味しません。
+
+- **Inforlust財団**：法人としての契約、法令遵守、法的責任、財団名義での公開に係るプロダクトの責任を担います。Contribution Treasuryに資金を拠出します。
+- **Government**：参加者によるガバナンス上の意思決定、資金配分方針、Rewardの承認などを担います。
 
 具体的な法的構造・契約関係は、日本国の法令に応じて別途整備します。
 
@@ -42,4 +44,4 @@ Contributorの著作権は、Contributorに留保されます。
 
 ## 6. 未決定事項
 
-公開の申請・確認フロー、Directionの判定記録、法的確認の担当、ライセンス文書、運用責任の受け入れ基準、当財団とGoverment間の契約・資金拠出条件は、適用法令と実務に照らして別途整備します。
+公開の申請・確認フロー、Directionの判定記録、法的確認の担当、ライセンス文書、運用責任の受け入れ基準、当財団とGovernment間の契約・資金拠出条件は、適用法令と実務に照らして別途整備します。
