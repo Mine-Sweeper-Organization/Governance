@@ -39,4 +39,4 @@ Rewardの支払いは、実際に利用可能なContribution Treasury内の資�
 
 ## 6. 未決定事項
 
-評価基準、Domain Teamにおける審査・投票手続き、Project予算の策定・見直し方法、審査期間、異議申立て、支払い方法、Contribution Treasuryの会計・監査方式は未決定です。これらは制度の実装前に別途明文化します。
+評価基準、Domain Teamにおける審査手続き、Project予算の策定・見直し方法、異議申立て、支払い方法、Contribution Treasuryの会計・監査方式は未決定です。これらは制度の実装前に別途明文化します。
