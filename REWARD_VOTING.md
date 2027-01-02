@@ -43,13 +43,13 @@ Reward Proposalの登録後、該当Domain TeamのメンバーがIssueに次の�
 7. Reward ProposalとSnapshotを参照するVote記録を作成する。
 8. 投票受付を開始し、Issueに通知する。
 
-Snapshot PRの作成、マージ、検証のいずれかが失敗した場合、Vote記録は作成せず、投票受付も開始しません。既存の投票資格、Contributionウェイト、14日間の投票期間、定足数、可決条件は変更しません。
+Snapshot PRの作成、マージ、検証のいずれかが失敗した場合、Vote記録は作成されず、投票受付は開始されません。
 
 ## GitHub Appの権限
 
-Reward Proposal登録とSnapshot PRの作成・マージには、`ORG_APP_ID` と `ORG_APP_PRIVATE_KEY` で認証するGitHub AppのInstallation Tokenを使用します。通常の投票受付と締切集計は従来どおり `GITHUB_TOKEN` を使用します。Snapshot PRの作成・マージはGitHub App Tokenで行うため、リポジトリ設定の「Allow GitHub Actions to create and approve pull requests」には依存しません。
+Reward Proposal登録とSnapshot PRの作成・マージには、`ORG_APP_ID` と `ORG_APP_PRIVATE_KEY` で認証するGitHub AppのInstallation Tokenを使用します。通常の投票受付と締切集計は従来どおり `GITHUB_TOKEN` を使用します。
 
-GitHub Appには次の権限を付与し、Mine-Sweeper-OrganizationへのInstallationにも反映してください。
+GitHub Appには次の権限を付与されており、Mine-Sweeper-OrganizationへのInstallationに反映されています。
 
 | Scope | Permission |
 |---|---|
@@ -57,7 +57,3 @@ GitHub Appには次の権限を付与し、Mine-Sweeper-OrganizationへのInstal
 | Repository: Issues | Read and write |
 | Repository: Pull requests | Read and write |
 | Organization: Members | Read-only |
-
-GitHub AppのInstallationがGovernanceリポジトリにアクセスできることも確認してください。
-
-ブランチ保護で必須レビューや必須チェックが設定されている場合、それらを満たさないSnapshot PRは自動マージされません。その場合はVoteを開始せず、Workflowが失敗理由をIssueに通知します。
