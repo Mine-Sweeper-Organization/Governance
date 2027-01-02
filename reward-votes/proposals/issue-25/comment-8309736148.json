@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "record_type": "reward_proposal",
+  "issue": {
+    "repository": "Mine-Sweeper-Organization/Governance",
+    "number": 25,
+    "url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/25"
+  },
+  "domain_team": "domain-development",
+  "currency": "JPY",
+  "amount": 1,
+  "proposed_by": {
+    "github_user_id": 334566816,
+    "login": "inforlust"
+  },
+  "proposed_at": "2027-01-02T15:05:10.000Z",
+  "comment_id": 8309736148,
+  "comment_url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/25#issuecomment-8309736148",
+  "record_path": "reward-votes/proposals/issue-25/comment-8309736148.json"
+}
