@@ -1,0 +1,386 @@
+name: Reward Voting Intake
+
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: write
+  issues: write
+
+# Vote records are append-only commits to main. Serialize workflow runs so
+# simultaneous comments and scheduled closing do not race on the same ref.
+concurrency:
+  group: reward-voting-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  voting:
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event.issue.pull_request == null &&
+       contains(fromJSON('["/reward-vote open","/reward-vote yes","/reward-vote no","/reward-vote abstain"]'),
+       github.event.comment.body))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create organization-read token
+        if: github.event_name == 'issue_comment' && github.event.comment.body == '/reward-vote open'
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.ORG_APP_ID }}
+          private-key: ${{ secrets.ORG_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-members: read
+
+      - name: Process vote, open voting, or close expired voting
+        uses: actions/github-script@v7
+        env:
+          ORG_READ_TOKEN: ${{ steps.app-token.outputs.token }}
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const api = github.rest;
+            const now = new Date();
+            const nowIso = now.toISOString();
+
+            try {
+            async function readJson(path) {
+              try {
+                const response = await api.repos.getContent({ owner, repo, path, ref: "main" });
+                if (Array.isArray(response.data) || !response.data.content) {
+                  throw new Error(`Expected a file at ${path}`);
+                }
+                return JSON.parse(Buffer.from(response.data.content, "base64").toString("utf8"));
+              } catch (error) {
+                if (error.status === 404) return null;
+                throw error;
+              }
+            }
+
+            async function writeNewJson(path, value, message) {
+              const content = Buffer.from(JSON.stringify(value, null, 2) + "\n").toString("base64");
+              await api.repos.createOrUpdateFileContents({
+                owner, repo, path, message, content
+              });
+            }
+
+            async function postIssueComment(issueNumber, body) {
+              await api.issues.createComment({
+                owner, repo, issue_number: issueNumber, body
+              });
+            }
+
+            async function teamContainsUser(teamSlug, userId) {
+              let page = 1;
+              while (true) {
+                const response = await fetch(
+                  `https://api.github.com/orgs/${encodeURIComponent(owner)}/teams/${encodeURIComponent(teamSlug)}/members?per_page=100&page=${page}`,
+                  {
+                    headers: {
+                      authorization: `Bearer ${process.env.ORG_READ_TOKEN}`,
+                      accept: "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28"
+                    }
+                  }
+                );
+                if (!response.ok) {
+                  throw new Error(`Team member API failed (${response.status}) for ${teamSlug}: ${await response.text()}`);
+                }
+                const members = await response.json();
+                if (members.some(user => user.id === userId)) return true;
+                if (members.length < 100) return false;
+                page++;
+              }
+            }
+
+            async function readTree() {
+              const ref = await api.git.getRef({ owner, repo, ref: "heads/main" });
+              const tree = await api.git.getTree({
+                owner, repo, tree_sha: ref.data.object.sha, recursive: "1"
+              });
+              if (tree.data.truncated) throw new Error("mainのGit treeが切り詰められています。安全のため停止します。");
+              return tree.data.tree;
+            }
+
+            async function readBlob(entry) {
+              const blob = await api.git.getBlob({ owner, repo, file_sha: entry.sha });
+              return JSON.parse(Buffer.from(blob.data.content, "base64").toString("utf8"));
+            }
+
+            async function closeExpiredVotings() {
+              const tree = await readTree();
+              const files = new Map(tree.map(entry => [entry.path, entry]));
+              const votingEntries = tree.filter(entry =>
+                entry.type === "blob" &&
+                /^reward-votes\/votings\/issue-\d+\.json$/.test(entry.path)
+              );
+
+              for (const entry of votingEntries) {
+                const voting = await readBlob(entry);
+                // Leave a short processing grace period so vote-comment Actions
+                // queued just before the deadline can be recorded before tallying.
+                const closeAfter = new Date(voting.ends_at).getTime() + 30 * 60 * 1000;
+                if (voting.status !== "open" || closeAfter > now.getTime()) continue;
+
+                const issueNumber = voting.issue.number;
+                const resultPath = `reward-votes/results/issue-${issueNumber}.json`;
+                if (files.has(resultPath)) continue;
+
+                const snapshotPath = `reward-votes/snapshots/issue-${issueNumber}.json`;
+                const snapshotEntry = files.get(snapshotPath);
+                if (!snapshotEntry) throw new Error(`Snapshotが見つかりません: ${snapshotPath}`);
+                const snapshot = await readBlob(snapshotEntry);
+                const voterById = new Map(snapshot.voters.map(voter => [voter.github_user_id, voter]));
+
+                const ballotPrefix = `reward-votes/ballots/issue-${issueNumber}/`;
+                const ballotEntries = tree.filter(item =>
+                  item.type === "blob" &&
+                  item.path.startsWith(ballotPrefix) &&
+                  item.path.endsWith(".json")
+                );
+
+                const latestByVoter = new Map();
+                for (const ballotEntry of ballotEntries) {
+                  const ballot = await readBlob(ballotEntry);
+                  if (!voterById.has(ballot.github_user_id)) continue;
+                  const castAt = new Date(ballot.cast_at).getTime();
+                  if (castAt < new Date(voting.started_at).getTime() ||
+                      castAt > new Date(voting.ends_at).getTime()) continue;
+                  const previous = latestByVoter.get(ballot.github_user_id);
+                  if (!previous ||
+                      castAt > new Date(previous.cast_at).getTime() ||
+                      (castAt === new Date(previous.cast_at).getTime() && ballot.comment_id > previous.comment_id)) {
+                    latestByVoter.set(ballot.github_user_id, ballot);
+                  }
+                }
+
+                let yesWeight = 0;
+                let noWeight = 0;
+                let abstainWeight = 0;
+                for (const [userId, ballot] of latestByVoter) {
+                  const weight = voterById.get(userId).weight;
+                  if (!Number.isFinite(weight) || weight < 0) {
+                    throw new Error(`Snapshotの投票ウェイトが不正です: GitHub User ID ${userId}`);
+                  }
+                  if (ballot.choice === "yes") yesWeight += weight;
+                  else if (ballot.choice === "no") noWeight += weight;
+                  else if (ballot.choice === "abstain") abstainWeight += weight;
+                }
+
+                const voterCount = snapshot.voters.length;
+                const quorumRequired = Math.ceil(voterCount / 2);
+                const participation = latestByVoter.size;
+                const quorumMet = participation >= quorumRequired;
+                const decisiveWeight = yesWeight + noWeight;
+                const approvalRate = decisiveWeight > 0 ? yesWeight / decisiveWeight : null;
+                let status;
+                if (!quorumMet) status = "rejected_quorum";
+                else if (decisiveWeight === 0) status = "rejected_no_yes_no_votes";
+                else if (approvalRate >= (2 / 3)) status = "approved";
+                else status = "rejected";
+
+                const result = {
+                  schema_version: 1,
+                  record_type: "reward_voting_result",
+                  issue: voting.issue,
+                  project: voting.project,
+                  domain_team: voting.domain_team,
+                  snapshot_path: snapshotPath,
+                  snapshot_commit_sha: snapshot.ledger.commit_sha,
+                  voting_record_path: entry.path,
+                  started_at: voting.started_at,
+                  ends_at: voting.ends_at,
+                  closed_at: nowIso,
+                  status,
+                  electorate_count: voterCount,
+                  quorum_required: quorumRequired,
+                  participation_count: participation,
+                  yes_weight: yesWeight,
+                  no_weight: noWeight,
+                  abstain_weight: abstainWeight,
+                  decisive_weight: decisiveWeight,
+                  approval_rate: approvalRate,
+                  quorum_met: quorumMet,
+                  ballots: [...latestByVoter.values()].sort((a, b) => a.github_user_id - b.github_user_id),
+                  rules: {
+                    quorum: "at least half of eligible voters; abstentions count, non-votes do not",
+                    approval: "yes weight / (yes weight + no weight) >= 2/3",
+                    abstention: "counts toward quorum only"
+                  }
+                };
+
+                await writeNewJson(
+                  resultPath,
+                  result,
+                  `Record Reward vote result for Work #${issueNumber}`
+                );
+
+                const percent = approvalRate === null ? "算出不可" : `${(approvalRate * 100).toFixed(2)}%`;
+                await postIssueComment(issueNumber, [
+                  "### Reward Voting Closed",
+                  "",
+                  `- 結果: **${status}**`,
+                  `- 投票参加者: **${participation} / ${voterCount}名**（定足数: ${quorumRequired}名）`,
+                  `- 賛成ウェイト: **${yesWeight.toFixed(6)}**`,
+                  `- 反対ウェイト: **${noWeight.toFixed(6)}**`,
+                  `- 棄権ウェイト: **${abstainWeight.toFixed(6)}**（定足数のみ算入）`,
+                  `- 賛成率: **${percent}**`,
+                  "",
+                  `結果記録: \`${resultPath}\``,
+                  "",
+                  "この結果はRewardの支払処理そのものを実行しません。"
+                ].join("\n"));
+              }
+            }
+
+            if (context.eventName === "schedule") {
+              await closeExpiredVotings();
+              return;
+            }
+
+            const issue = context.payload.issue;
+            const comment = context.payload.comment;
+            const command = comment.body.trim();
+            const issueNumber = issue.number;
+            const snapshotPath = `reward-votes/snapshots/issue-${issueNumber}.json`;
+            const votingPath = `reward-votes/votings/issue-${issueNumber}.json`;
+            const resultPath = `reward-votes/results/issue-${issueNumber}.json`;
+
+            if (command === "/reward-vote open") {
+              const snapshot = await readJson(snapshotPath);
+              if (!snapshot) throw new Error("確定済みContribution Snapshotがありません。Snapshot PRを先にマージしてください。");
+              if (snapshot.status !== "snapshot_prepared_not_voting" ||
+                  snapshot.issue.number !== issueNumber ||
+                  snapshot.issue.repository !== `${owner}/${repo}`) {
+                throw new Error("Snapshotの状態または対象Issueが一致しません。");
+              }
+              if (!Array.isArray(snapshot.voters) || snapshot.voters.length === 0) {
+                throw new Error("Snapshotに投票資格者が記録されていません。");
+              }
+              const snapshotIds = new Set();
+              let weightTotal = 0;
+              for (const voter of snapshot.voters) {
+                if (!Number.isInteger(voter.github_user_id) || voter.github_user_id <= 0 ||
+                    !Number.isFinite(voter.weight) || voter.weight < 0 ||
+                    snapshotIds.has(voter.github_user_id)) {
+                  throw new Error("Snapshotの投票資格者またはウェイトに不整合があります。");
+                }
+                snapshotIds.add(voter.github_user_id);
+                weightTotal += voter.weight;
+              }
+              if (Math.abs(weightTotal - 1) > 1e-9) {
+                throw new Error(`Snapshotの投票ウェイト合計が1ではありません: ${weightTotal}`);
+              }
+              if (await readJson(votingPath)) throw new Error("このIssueの投票記録は既に存在します。再開始はできません。");
+              if (await readJson(resultPath)) throw new Error("このIssueの投票結果が既に存在します。");
+
+              const actorId = comment.user.id;
+              if (!await teamContainsUser(snapshot.domain_team, actorId)) {
+                throw new Error(`実行者 @${comment.user.login} は @${owner}/${snapshot.domain_team} のメンバーではありません。`);
+              }
+
+              const startedAt = new Date(comment.created_at);
+              const endsAt = new Date(startedAt.getTime() + 14 * 24 * 60 * 60 * 1000);
+              const voting = {
+                schema_version: 1,
+                record_type: "reward_voting_open",
+                status: "open",
+                issue: snapshot.issue,
+                project: snapshot.project,
+                domain_team: snapshot.domain_team,
+                snapshot_path: snapshotPath,
+                snapshot_ledger_commit_sha: snapshot.ledger.commit_sha,
+                opened_by: { github_user_id: actorId, login: comment.user.login },
+                started_at: startedAt.toISOString(),
+                ends_at: endsAt.toISOString(),
+                voting_period_days: 14,
+                ballot_commands: {
+                  yes: "/reward-vote yes",
+                  no: "/reward-vote no",
+                  abstain: "/reward-vote abstain"
+                }
+              };
+
+              await writeNewJson(votingPath, voting, `Open Reward voting for Work #${issueNumber}`);
+              await postIssueComment(issueNumber, [
+                "### Reward Voting Opened",
+                "",
+                "- 投票期間: **14日間**",
+                `- 開始: ${voting.started_at}`,
+                `- 締切: ${voting.ends_at}`,
+                `- 投票資格者: **${snapshot.voters.length}名**`,
+                "",
+                "投票方法（Issueにコメントしてください）:",
+                "- 賛成: `/reward-vote yes`",
+                "- 反対: `/reward-vote no`",
+                "- 棄権: `/reward-vote abstain`",
+                "",
+                "投票資格者本人のGitHubアカウントからのみ受け付けます。投票期間中は再投票で選択を変更できます。変更履歴はすべて保存され、締切時点の最新投票を採用します。",
+                "投票終了後、集計結果をリポジトリに記録します。"
+              ].join("\n"));
+              return;
+            }
+
+            const choices = {
+              "/reward-vote yes": "yes",
+              "/reward-vote no": "no",
+              "/reward-vote abstain": "abstain"
+            };
+            const choice = choices[command];
+            if (!choice) return;
+
+            const voting = await readJson(votingPath);
+            if (!voting || voting.status !== "open") throw new Error("このIssueでは投票を受け付けていません。");
+            if (await readJson(resultPath)) throw new Error("この投票は既に締め切られています。");
+
+            const castAt = new Date(comment.created_at);
+            const startsMs = new Date(voting.started_at).getTime();
+            const endsMs = new Date(voting.ends_at).getTime();
+            if (castAt.getTime() < startsMs || castAt.getTime() > endsMs) {
+              throw new Error("投票受付期間外のコメントです。");
+            }
+
+            const snapshot = await readJson(snapshotPath);
+            if (!snapshot) throw new Error("投票Snapshotが見つかりません。");
+            const voter = snapshot.voters.find(item => item.github_user_id === comment.user.id);
+            if (!voter) throw new Error(`@ ${comment.user.login} はこの投票の資格者ではありません。`);
+
+            const ballot = {
+              schema_version: 1,
+              record_type: "reward_vote_ballot",
+              issue: voting.issue,
+              github_user_id: comment.user.id,
+              login: voter.login,
+              choice,
+              cast_at: castAt.toISOString(),
+              comment_id: comment.id,
+              comment_url: comment.html_url,
+              snapshot_path: snapshotPath
+            };
+            const ballotPath = `reward-votes/ballots/issue-${issueNumber}/comment-${comment.id}.json`;
+            await writeNewJson(ballotPath, ballot, `Record Reward vote ballot for Work #${issueNumber}`);
+
+            const labels = { yes: "賛成", no: "反対", abstain: "棄権" };
+            await postIssueComment(issueNumber,
+              `@ ${comment.user.login} の投票（**${labels[choice]}**）を記録しました。投票期間内であれば、再投票で変更できます。`
+            );
+            } catch (error) {
+              const message = error instanceof Error ? error.message : String(error);
+              if (context.eventName === "issue_comment" && context.payload?.issue?.number) {
+                try {
+                  await api.issues.createComment({
+                    owner,
+                    repo,
+                    issue_number: context.payload.issue.number,
+                    body: `Reward Voting Workflowでエラーが発生しました。処理は完了していません。\n\n\`\`\`text\n${message}\n\`\`\``
+                  });
+                } catch (commentError) {
+                  core.warning(`エラー通知コメントも投稿できませんでした: ${commentError.message}`);
+                }
+              }
+              core.setFailed(message);
+            }
