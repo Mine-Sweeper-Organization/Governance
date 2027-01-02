@@ -10,6 +10,12 @@ permissions:
   contents: write
   issues: write
 
+# Vote records are append-only commits to main. Serialize workflow runs so
+# simultaneous comments and scheduled closing do not race on the same ref.
+concurrency:
+  group: reward-voting-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   voting:
     if: >-
@@ -247,6 +253,23 @@ jobs:
                   snapshot.issue.number !== issueNumber ||
                   snapshot.issue.repository !== `${owner}/${repo}`) {
                 throw new Error("Snapshotの状態または対象Issueが一致しません。");
+              }
+              if (!Array.isArray(snapshot.voters) || snapshot.voters.length === 0) {
+                throw new Error("Snapshotに投票資格者が記録されていません。");
+              }
+              const snapshotIds = new Set();
+              let weightTotal = 0;
+              for (const voter of snapshot.voters) {
+                if (!Number.isInteger(voter.github_user_id) || voter.github_user_id <= 0 ||
+                    !Number.isFinite(voter.weight) || voter.weight < 0 ||
+                    snapshotIds.has(voter.github_user_id)) {
+                  throw new Error("Snapshotの投票資格者またはウェイトに不整合があります。");
+                }
+                snapshotIds.add(voter.github_user_id);
+                weightTotal += voter.weight;
+              }
+              if (Math.abs(weightTotal - 1) > 1e-9) {
+                throw new Error(`Snapshotの投票ウェイト合計が1ではありません: ${weightTotal}`);
               }
               if (await readJson(votingPath)) throw new Error("このIssueの投票記録は既に存在します。再開始はできません。");
               if (await readJson(resultPath)) throw new Error("このIssueの投票結果が既に存在します。");
