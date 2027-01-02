@@ -25,7 +25,7 @@ Workをしたこと、Issueを作成したこと、または成果を報告し�
 
 Domainは、Workの専門的な評価を行う単位であり、予算配分の単位ではありません。
 
-各Domain Teamは、提出されたWorkを専門的に審査し、Rewardとして評価します。
+各Domain Teamは、提出されたWorkを専門的に審査し、Rewardとして評価します。審査・加重投票の手続きは [DOMAIN_REVIEW.md](DOMAIN_REVIEW.md) に定めます。
 
 予算はDomainごとではなくProject単位で管理します。Governmentは、複数のDomainにまたがるWorkを含む活動、Project間の優先度や必要性を横断的に検討し、投票によって、Contribution Treasuryから各Projectへの予算配分を決定します。
 
