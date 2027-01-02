@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "record_type": "reward_voting_result",
+  "issue": {
+    "repository": "Mine-Sweeper-Organization/Governance",
+    "number": 19,
+    "url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/19"
+  },
+  "project": {
+    "repository_id": 1520779732,
+    "full_name": "Mine-Sweeper-Organization/Governance",
+    "html_url": "https://github.com/Mine-Sweeper-Organization/Governance"
+  },
+  "domain_team": "domain-development",
+  "snapshot_path": "reward-votes/snapshots/issue-19.json",
+  "snapshot_commit_sha": "02aa46c917a276aa52d16fcd0e53bdee98ff98e7ab259d8e87cb9c973aa59afe",
+  "voting_record_path": "reward-votes/votings/issue-19.json",
+  "started_at": "2027-01-02T13:33:26.000Z",
+  "ends_at": "2027-01-16T13:33:26.000Z",
+  "closed_at": "2027-01-02T15:07:46.218Z",
+  "closure_reason": "all_eligible_voters_voted",
+  "closed_early": true,
+  "status": "approved",
+  "electorate_count": 1,
+  "quorum_required": 1,
+  "participation_count": 1,
+  "yes_weight": 1,
+  "no_weight": 0,
+  "abstain_weight": 0,
+  "decisive_weight": 1,
+  "approval_rate": 1,
+  "quorum_met": true,
+  "ballots": [
+    {
+      "schema_version": 1,
+      "record_type": "reward_vote_ballot",
+      "issue": {
+        "repository": "Mine-Sweeper-Organization/Governance",
+        "number": 19,
+        "url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/19"
+      },
+      "github_user_id": 334566816,
+      "login": "inforlust",
+      "choice": "yes",
+      "cast_at": "2027-01-02T13:34:30.000Z",
+      "comment_id": 8308025940,
+      "comment_url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/19#issuecomment-8308025940",
+      "snapshot_path": "reward-votes/snapshots/issue-19.json"
+    }
+  ],
+  "rules": {
+    "quorum": "at least half of eligible voters; abstentions count, non-votes do not",
+    "approval": "yes weight / (yes weight + no weight) >= 2/3",
+    "abstention": "counts toward quorum only"
+  }
+}
