@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "snapshot_type": "reward_voting_contribution_snapshot",
+  "status": "snapshot_prepared_not_voting",
+  "issue": {
+    "repository": "Mine-Sweeper-Organization/Governance",
+    "number": 17,
+    "url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/17"
+  },
+  "project": {
+    "repository_id": 1520779732,
+    "full_name": "Mine-Sweeper-Organization/Governance",
+    "html_url": "https://github.com/Mine-Sweeper-Organization/Governance"
+  },
+  "domain_team": "domain-coordination",
+  "government_team": "government-member",
+  "created_at": "2027-01-02T13:17:19.072Z",
+  "created_by": {
+    "github_user_id": 334566816,
+    "login": "inforlust"
+  },
+  "voting_period_days": 14,
+  "ledger": {
+    "repository": "Mine-Sweeper-Organization/Governance",
+    "branch": "main",
+    "commit_sha": "86bcc0468b657599381b60dc7cac21a805a4e69f73f018ceebed1a3547e97809",
+    "event_count": 1,
+    "excluded_current_work_event_ids": []
+  },
+  "contribution_total_among_eligible_voters": 100,
+  "voters": [
+    {
+      "github_user_id": 334566816,
+      "login": "inforlust",
+      "contribution": 100,
+      "weight": 1
+    }
+  ],
+  "weight_rule": {
+    "equal_share": 0.5,
+    "contribution_proportional_share": 0.5,
+    "formula": "0.5 / N + 0.5 * C_i / sum(C_j)"
+  },
+  "note": "この記録はContributionと投票資格者のスナップショットです。投票受付はまだ開始していません。"
+}
