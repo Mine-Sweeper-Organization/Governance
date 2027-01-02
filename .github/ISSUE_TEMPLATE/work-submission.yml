@@ -30,7 +30,7 @@ body:
     id: work_category
     attributes:
       label: Work種別
-      description: Workの種別を選択してください。複数分野にまたがる場合は最も近しいものを選び、詳細を説明欄に付記してください。
+      description: Workの種別を選択してください。複数分野にまたがる場合は最も近しいものを選び、詳細をWork内容に記載してください。
       options:
         - 開発
         - デザイン
@@ -48,7 +48,7 @@ body:
     id: contributors
     attributes:
       label: Contributors
-      description: ContributorごとにGitHubアカウントと担当・貢献内容を記載してください。複数人の場合は全員の名前を記載してください。
+      description: ContributorごとにGitHubアカウントと担当・貢献内容を記載してください。複数人の場合は全員の名前と貢献内容を記載してください。
       placeholder: |
         - @username — 担当・貢献内容
         - @username — 担当・貢献内容
@@ -59,16 +59,19 @@ body:
     id: work_description
     attributes:
       label: Work内容
-      description: 何を実施し、どのような課題を解決したかを説明してください。
-      placeholder: 実施内容と背景
+      description: 実施した内容、解決した課題、実現・改善したことをまとめて記載してください。
+      placeholder: |
+        - 実施内容：
+        - 解決した課題：
+        - 実現・改善したこと：
     validations:
       required: true
 
   - type: textarea
     id: deliverables
     attributes:
-      label: 成果物
-      description: 完成した成果物と、成果物を確認できるリンクを記載してください。Pull Request以外の成果物も提出できます。
+      label: 成果物・参照リンク
+      description: 完成した成果物と、その内容を第三者が確認できるリンクを記載してください。Pull Request以外の成果物も提出できます。
       placeholder: |
         - Pull Request / Commit:
         - Documentation / Design:
@@ -78,32 +81,21 @@ body:
       required: true
 
   - type: textarea
-    id: achievement
-    attributes:
-      label: Achievement
-      description: 何が実現・改善されたか、成果をどのように確認・検証できるかを記載してください。
-      placeholder: |
-        - Completed:
-        - Results:
-        - Verification:
-    validations:
-      required: true
-
-  - type: textarea
     id: reward_distribution
     attributes:
       label: Reward分配申請 (任意)
-      description: 複数ContributorへのRewardの分配を希望する場合、Contributorごとの貢献度合と算定理由を記載してください。貢献度合は合計が100になるように入力してください。
+      description: 複数ContributorへのReward分配を希望する場合、Contributorごとの貢献度合と算定理由を記載してください。貢献度合は全Contributor分の合計が100%になるように入力してください。金額の指定は不要です。
       placeholder: |
-        | Contributor | 貢献度合 | 算定理由 |
+        | Contributor | 貢献度合 (%) | 算定理由 |
         |---|---:|---|
+        | @username |  |  |
         | @username |  |  |
 
   - type: textarea
     id: additional_notes
     attributes:
       label: 追加情報 (任意)
-      description: Rewardに関する補足事項、審査にあたって共有すべき情報など。
+      description: Reward審査にあたって共有すべき補足情報など。
       render: markdown
 
   - type: checkboxes
@@ -112,5 +104,5 @@ body:
       label: 確認
       description: 提出前に確認してください。
       options:
-        - label: 本申請は完了WorkをReward審査の対象として提出するものであり、私は、Rewardの承認・支払いはGovernment所定の手続きによって決定されることを理解しています。
+        - label: 本申請は完了したWorkをReward審査の対象として提出するものであり、Rewardの承認・支払いはGovernment所定の手続きによって決定されることを理解しています。
           required: true
