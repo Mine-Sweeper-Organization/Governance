@@ -505,10 +505,11 @@ jobs:
 
               for (const entry of votingEntries) {
                 const voting = await readBlob(entry);
-                // Leave a short processing grace period so vote-comment Actions
-                // queued just before the deadline can be recorded before tallying.
+                // Expired votes keep the existing 30-minute processing grace period.
+                // A fully participating electorate closes the vote immediately.
                 const closeAfter = new Date(voting.ends_at).getTime() + 30 * 60 * 1000;
-                if (voting.status !== "open" || closeAfter > now.getTime()) continue;
+                const periodExpired = closeAfter <= now.getTime();
+                if (voting.status !== "open") continue;
 
                 const issueNumber = voting.issue.number;
                 const resultPath = `reward-votes/results/issue-${issueNumber}.json`;
@@ -541,6 +542,15 @@ jobs:
                     latestByVoter.set(ballot.github_user_id, ballot);
                   }
                 }
+
+                const allEligibleVotersVoted =
+                  voterById.size > 0 &&
+                  [...voterById.keys()].every(userId => latestByVoter.has(userId));
+                if (!periodExpired && !allEligibleVotersVoted) continue;
+
+                const closureReason = allEligibleVotersVoted
+                  ? "all_eligible_voters_voted"
+                  : "voting_period_elapsed";
 
                 let yesWeight = 0;
                 let noWeight = 0;
@@ -580,6 +590,8 @@ jobs:
                   started_at: voting.started_at,
                   ends_at: voting.ends_at,
                   closed_at: nowIso,
+                  closure_reason: closureReason,
+                  closed_early: !periodExpired && allEligibleVotersVoted,
                   status,
                   electorate_count: voterCount,
                   quorum_required: quorumRequired,
@@ -609,6 +621,7 @@ jobs:
                   "### Reward Voting Closed",
                   "",
                   `- 結果: **${status}**`,
+                  `- 締切理由: **${closureReason === "all_eligible_voters_voted" ? "全投票資格者が投票済み" : "投票期間終了"}**`,
                   `- 投票参加者: **${participation} / ${voterCount}名**（定足数: ${quorumRequired}名）`,
                   `- 賛成ウェイト: **${yesWeight.toFixed(6)}**`,
                   `- 反対ウェイト: **${noWeight.toFixed(6)}**`,
@@ -770,7 +783,7 @@ jobs:
                 "- 反対: /reward-vote no",
                 "- 棄権: /reward-vote abstain",
                 "",
-                "投票資格者本人のGitHubアカウントからのみ受け付けます。投票期間中は再投票で選択を変更できます。変更履歴はすべて保存され、締切時点の最新投票を採用します。",
+                "投票資格者本人のGitHubアカウントからのみ受け付けます。全投票資格者が一度以上投票すると、14日間の期限前でも自動的に締め切ります。締切前は再投票で選択を変更でき、各投票履歴を保存して最新票を採用します。",
                 "投票終了後、Reward ProposalとSnapshotを参照した集計結果をリポジトリに記録します。"
               ].join("\n"));
               return;
@@ -817,8 +830,10 @@ jobs:
 
             const labels = { yes: "賛成", no: "反対", abstain: "棄権" };
             await postIssueComment(issueNumber,
-              `@ ${comment.user.login} の投票（**${labels[choice]}**）を記録しました。投票期間内であれば、再投票で変更できます。`
+              `@ ${comment.user.login} の投票（**${labels[choice]}**）を記録しました。全投票資格者が投票済みになると自動締切となり、それ以降は変更できません。`
             );
+            // Reuse the same tally/close routine immediately after every accepted ballot.
+            await closeExpiredVotings();
             } catch (error) {
               const message = error instanceof Error ? error.message : String(error);
               if (context.eventName === "issue_comment" && context.payload?.issue?.number) {
