@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "record_type": "reward_vote_ballot",
+  "issue": {
+    "repository": "Mine-Sweeper-Organization/Governance",
+    "number": 25,
+    "url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/25"
+  },
+  "github_user_id": 334566816,
+  "login": "inforlust",
+  "choice": "abstain",
+  "cast_at": "2027-01-02T15:07:20.000Z",
+  "comment_id": 8309777808,
+  "comment_url": "https://github.com/Mine-Sweeper-Organization/Governance/issues/25#issuecomment-8309777808",
+  "snapshot_path": "reward-votes/snapshots/issue-25.json"
+}
