@@ -69,7 +69,7 @@ ProjectごとのContributionは、リポジトリ内の `contributions/projects/
 
 台帳の構造とイベント形式は [contributions/README.md](contributions/README.md) に定めます。
 
-## 7. 審査・Rewardの決定
+## 7. 審査
 
 1. Domain TeamメンバーがWorkを確認し、内容と品質について議論します。
 2. 審査結果を踏まえ、Rewardを提案します。
