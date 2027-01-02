@@ -1,0 +1,89 @@
+name: Work Submission Domain Notification
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  notify-domain-reviewers:
+    if: contains(github.event.issue.title, '[Work 完了報告]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label submission and notify the relevant Domain
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body || '';
+            const match = body.match(/### Work\s*種別\s*\r?\n+([^\r\n]+)/);
+            const category = match?.[1]?.trim();
+
+            const routes = {
+              '開発': { label: 'domain:development', team: 'domain-development' },
+              'デザイン': { label: 'domain:design', team: 'domain-design' },
+              '文書': { label: 'domain:documentation', team: 'domain-documentation' },
+              '調査': { label: 'domain:research', team: 'domain-research' },
+              'テスト': { label: 'domain:testing', team: 'domain-testing' },
+              'インフラ': { label: 'domain:infrastructure', team: 'domain-infrastructure' },
+              '保守': { label: 'domain:maintenance', team: 'domain-maintenance' },
+              '翻訳': { label: 'domain:translation', team: 'domain-translation' },
+              'その他': { label: 'domain:coordination', team: 'domain-coordination' }
+            };
+
+            const route = routes[category];
+            if (!route) {
+              core.setFailed(`Unknown or missing Work category: ${category || '(empty)'}`);
+              return;
+            }
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+
+            const colors = {
+              'domain:development': '1D76DB',
+              'domain:design': 'A371F7',
+              'domain:documentation': '0075CA',
+              'domain:research': '0E8A16',
+              'domain:testing': 'D93F0B',
+              'domain:infrastructure': '5319E7',
+              'domain:maintenance': 'FBCA04',
+              'domain:translation': 'C2E0C6',
+              'domain:coordination': 'BFD4F2'
+            };
+
+            const existing = await github.paginate(github.rest.issues.listLabelsForRepo, {
+              owner, repo, per_page: 100
+            });
+
+            if (!existing.some(label => label.name === route.label)) {
+              try {
+                await github.rest.issues.createLabel({
+                  owner, repo, name: route.label,
+                  color: colors[route.label],
+                  description: `Work Submission routing: ${category}`
+                });
+              } catch (error) {
+                if (error.status !== 422) throw error;
+              }
+            }
+
+            await github.rest.issues.addLabels({
+              owner, repo, issue_number, labels: [route.label]
+            });
+
+            const teamMention = `@${owner}/${route.team}`;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number,
+              body: [
+                '### Domain Review Notification',
+                '',
+                `Work 種別：**${category}**`,
+                `審査担当Domain：${teamMention}`,
+                '',
+                '該当Domainの審査担当者は、Work Submissionを確認してください。',
+                'この通知は審査担当者への連絡であり、Rewardの承認を意味するものではありません。'
+              ].join('\n')
+            });
