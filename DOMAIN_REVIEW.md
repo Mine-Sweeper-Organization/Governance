@@ -10,72 +10,74 @@ Domainは専門的な審査単位です。Projectは予算管理単位です。
 
 投票資格を持つのは、次の両方を満たすメンバーです。
 
-- Organization Team `government-members` に所属するGovernment Memberであること。
+- Organization Team `government-member` に所属するGovernment Memberであること。
 - Workの種別に対応するDomain Team（`domain-*`）に所属していること。
 
-GitHub Actionsによる資格確認では、この2つのTeamの所属状況を照合します。
-
-当該Workが属するProjectに参加していることは、投票資格の条件ではありません。Projectに参加していないDomain Teamメンバーも投票できます。Projectへの参加・貢献状況は、投票資格の有無ではなく、投票ウェイトの加重に反映されます。
+当該Workが属するProjectに参加していることは、投票資格の条件ではありません。Projectに参加していないDomain Teamメンバーも投票できます。Projectへの累積Contributionは投票資格ではなく、投票ウェイトに反映されます。
 
 ## 3. 投票ウェイト
 
-Government MemberであるDomain Teamの全メンバーが投票権を持ちます。そのうち、当該Projectにおける累積Contributionがあるメンバーの投票権は、その累積Contributionに応じて加重します。
+投票資格者全員に投票権を付与し、ウェイトの50%を均等配分、残りの50%を当該Projectの累積Contributionに比例配分します。
 
-- 累積Contributionは、当該Projectへの参加開始から投票開始時点までに確定したContributionの合計です。
-- 投票開始時点で確定しているContribution値をスナップショットとして保存します。
-- 審査対象となっているWorkのContributionは、当該投票のウェイトに含めません。
-- 投票開始後に確定したContributionは、進行中の投票のウェイトに反映されません。
-- 投票開始後は、投票終了までスナップショットは変更しません。
+投票資格者数をN、各人の当該Projectにおける累積ContributionをC_iとすると、各人の投票ウェイトW_iは次のとおりです。
 
-投票ウェイトの具体的な算式、およびProject累積Contributionがないメンバーの基本ウェイトは、別途定めます。Government MemberであるDomain Teamメンバー全員の投票権を確保したうえで、Projectへの累積Contributionが投票にどの程度加重されるかを定義します。
+```
+W_i = 0.5 / N + 0.5 × C_i / ΣC_j
+```
 
-累積Contributionの記録元、確定条件、訂正手続きも実装前に定めます。これらが確認できない状態では、加重投票を自動化してはなりません。
+- Contributionが0のメンバーにも、均等配分分のウェイトが付与されます。
+- Contributionの集計はGitHub User IDを単位に行い、loginは表示用に扱います。
+- 累積Contributionは投票開始時点で確定済みの台帳イベントだけを対象とします。
+- 審査対象Work自身に由来するContributionは、そのWorkのReward投票ウェイトから除外します。
+- 投票開始後に確定したContributionは、進行中の投票に反映しません。
+- 投票開始時にContribution合計が0、台帳が不整合、または対象Projectの登録が確認できない場合は、投票を開始せずエラーとして扱います。
 
-## 4. 投票開始時のスナップショット
+## 4. 定足数・可決条件・投票期間
 
-投票開始前に、審査担当者は次の情報をGitHub上に記録します。
+- 投票期間は14日間とします。
+- 定足数は投票資格者数の2分の1以上です。
+- 棄権は定足数に算入します。無投票は定足数に算入しません。
+- 可決には、賛成ウェイトが賛成・反対ウェイトの合計の3分の2以上であることを要します。
+- 棄権および無投票は賛成率の分母・分子に含めません。
+- 賛成・反対の投票が一件もない場合、可決条件を満たさないものとします。
 
-- Work Submission Issueと対象Project
-- 審査担当Domain Team
-- 投票開始日時および投票終了日時
-- 投票資格者のGitHubアカウント
-- 各投票資格者のProject累積Contribution（Contributionがない場合は0として記録）
-- 各投票資格者の投票ウェイト
-- Contribution記録の参照元と、その時点の識別情報（記録ID、コミットSHA、または同等の参照情報）
+## 5. 投票開始時のスナップショット
+
+投票開始時に、次の情報を保存します。
+
+- Work Submission Issue、対象ProjectのRepository IDとURL、審査担当Domain Team
+- 投票開始日時および終了日時
+- 投票資格者のGitHub User IDとlogin
+- 各投票資格者の当該Project累積Contributionと算出ウェイト
+- Contribution台帳の参照コミットSHA
+- 審査対象WorkのContributionを除外したことが分かる参照情報
 - スナップショット作成者
 
-スナップショットは投票開始時点の確定記録として保存し、投票開始後に編集・再計算しません。誤記が判明した場合は、元の記録を残したうえで訂正理由と訂正履歴を追記します。投票資格やウェイトに影響する訂正が必要な場合は、原則として投票を停止し、訂正済みスナップショットで投票をやり直します。
+スナップショットは投票開始時点の確定記録として保存し、投票開始後に編集・再計算しません。訂正が投票資格やウェイトに影響する場合は、原則として投票を停止し、訂正済みスナップショットで投票をやり直します。元記録は削除せず、訂正履歴を残します。
 
-## 5. 審査・Rewardの決定
+## 6. Contribution台帳
+
+ProjectごとのContributionは、リポジトリ内の `contributions/projects/<GitHub Repository ID>/` に保存します。
+
+- GitHub Repositoryの不変Repository IDでProjectを識別します。
+- ContributorはGitHubの不変な数値User IDで識別し、loginを表示用に併記します。
+- Project作成時、作成者に100 Contributionを付与します。
+- Work Rewardに基づくContributionは、Reward決定が確定した後に記録します。
+- Contribution記録はイベント単位の追記専用とし、既存イベントの上書き・削除を禁止します。
+- 訂正は元イベントを残したまま、参照先と理由を明記した調整イベントを追加します。
+- 投票スナップショットには、参照した台帳コミットSHAを保存します。
+
+台帳の構造とイベント形式は [contributions/README.md](contributions/README.md) に定めます。
+
+## 7. 審査・Rewardの決定
 
 1. Domain TeamメンバーがWorkを確認し、内容と品質について議論します。
 2. 審査結果を踏まえ、Rewardを提案します。
 3. 投票資格者が、Work評価とRewardについて投票します。
-4. 投票結果に基づき、Domain TeamとしてRewardを決定します。
-5. 評価理由、投票結果、決定額をWork Submission Issueに記録します。
+4. 上記の定足数・可決条件に従って結果を確定します。
+5. 評価理由、投票結果、決定額をWork Submission Issueおよびリポジトリに記録します。
 
-投票の選択肢、集計方式、可決閾値、定足数、投票期間、棄権・無投票の扱い、利益相反への対応は別途定めます。これらが決まるまでは、自動集計による決定を有効なものとして扱いません。
+## 8. GitHub上の記録
 
-## 6. GitHub上の記録
+確定した決定記録はIssueコメントだけに依存せず、編集履歴を追跡できる形でリポジトリにも保存します。少なくとも投票スナップショット、投票者ごとの選択とウェイト、定足数、賛成率、結果、決定日時を含めます。
 
-Work Submission Issueには、少なくとも次の情報を残します。
-
-- Work評価とその理由
-- Rewardの提案と決定額
-- 投票開始時点のスナップショットへの参照
-- 投票者ごとの投票内容と適用ウェイト
-- 集計結果、決定日時、決定に参加したDomain Team
-- 予算超過により支払いが延期される場合は、その状態と再審査の記録
-
-Issueコメントは編集・削除が可能なため、確定した決定記録は、編集履歴を追跡できる形でリポジトリにも保存します。
-
-## 7. 自動化の前提条件
-
-次の事項が整うまでは、投票資格・ウェイトの自動判定や自動集計を有効化しません。
-
-- Project別の累積Contributionを確認できる信頼できる記録元
-- Domain Teamメンバーシップを取得・検証する権限
-- 投票方式、可決閾値、定足数、投票期間などの確定ルール
-- スナップショットと投票記録を保存する仕組み
-
-これらの前提を満たした後、GitHub Actions等で資格検証、スナップショット作成、投票受付、集計、決定記録を自動化します。
