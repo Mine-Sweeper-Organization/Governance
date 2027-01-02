@@ -35,8 +35,8 @@ jobs:
             const actor = context.payload.comment.user.login;
             const body = issue.body || "";
 
-            const category = body.match(/### Work\\s*種別\\s*\\r?\\n+([^\\r\\n]+)/)?.[1]?.trim();
-            const projectInput = body.match(/### プロジェクト\\s*\\/\\s*リポジトリ\\s*\\r?\\n+([^\\r\\n]+)/)?.[1]?.trim();
+            const category = body.match(/### Work\s*種別\s*\r?\n+([^\r\n]+)/)?.[1]?.trim();
+            const projectInput = body.match(/### プロジェクト\s*\/\s*リポジトリ\s*\r?\n+([^\r\n]+)/)?.[1]?.trim();
             const routes = {
               "開発": "domain-development",
               "デザイン": "domain-design",
@@ -52,10 +52,10 @@ jobs:
             if (!domainTeam) throw new Error(`Work種別を判定できません: ${category || "(未入力)"}`);
             if (!projectInput) throw new Error("Work Submissionからプロジェクト / リポジトリを取得できません。");
 
-            const projectUrlMatch = projectInput.match(/https?:\\/\\/github\\.com\\/([^\\s/]+)\\/([^\\s/#?]+)/i);
+            const projectUrlMatch = projectInput.match(/https?:\/\/github\.com\/([^\s/]+)\/([^\s/#?]+)/i);
             if (!projectUrlMatch) throw new Error("Project欄には https://github.com/owner/repository の形式でURLを記載してください。");
             const projectOwner = projectUrlMatch[1];
-            const projectRepo = projectUrlMatch[2].replace(/\\.git$/i, "");
+            const projectRepo = projectUrlMatch[2].replace(/\.git$/i, "");
             const projectResponse = await github.rest.repos.get({ owner: projectOwner, repo: projectRepo });
             const project = projectResponse.data;
             const projectId = project.id;
@@ -217,7 +217,7 @@ jobs:
             await github.rest.repos.createOrUpdateFileContents({
               owner, repo, path: snapshotPath, branch,
               message: `Add Contribution snapshot for Work #${issue.number}`,
-              content: Buffer.from(JSON.stringify(snapshot, null, 2) + "\\n").toString("base64")
+              content: Buffer.from(JSON.stringify(snapshot, null, 2) + "\n").toString("base64")
             });
 
             const pr = await github.rest.pulls.create({
@@ -237,7 +237,7 @@ jobs:
                 "このPRは投票開始前のスナップショット記録です。マージ後も、このJSONを投票ウェイトの確定値として使用します。投票受付そのものは開始しません。",
                 "",
                 "自動生成された記録をレビューしてください。"
-              ].join("\\n")
+              ].join("\n")
             });
 
             await github.rest.issues.createComment({
@@ -252,5 +252,5 @@ jobs:
                 `- Snapshot PR: #${pr.data.number}`,
                 "",
                 "このPRを確認・マージするとスナップショット記録が確定します。**この処理だけでは投票受付は開始されません。**"
-              ].join("\\n")
+              ].join("\n")
             });
