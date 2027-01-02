@@ -82,7 +82,7 @@ jobs:
             }
 
             const domainMembers = await members(domainTeam);
-            const governmentMembers = await members("government-members");
+            const governmentMembers = await members("government-member");
             const domainLogins = new Set(domainMembers.map(user => user.login.toLowerCase()));
             const eligible = governmentMembers
               .map(user => user.login)
@@ -99,7 +99,7 @@ jobs:
               "",
               `- Work 種別: **${category}**`,
               `- 審査Domain Team: **${domainTeam}**`,
-              "- Government Team: **government-members**",
+              "- Government Team: **government-member**",
               `- 両Teamに所属する投票資格候補者: **${eligible.length}名**`,
               "",
               eligible.length ? eligible.map(login => `- @${login}`).join("\n") : "該当するメンバーはいません。",
