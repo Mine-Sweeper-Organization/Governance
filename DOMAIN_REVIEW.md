@@ -2,14 +2,15 @@
 
 ## 1. 目的と権限
 
-本書は、Work Submissionに対する成果評価とReward額の審議・決定を、該当するDomain Teamが行うための手続きを定めます。
+本書は、Work完了報告の審議をRewardとして評価するため、該当するDomain Teamが行う手続きを定めます。
 
-Domainは専門的な審査単位です。Projectは予算管理単位です。Domain TeamによるWorkの評価・Reward決定と、GovernmentによるProject予算配分は別の意思決定として扱います。
+Domainは専門的な審査単位です。Projectは予算管理単位です。
 
 ## 2. 審査・投票の対象者
 
 投票資格を持つのは、次の両方を満たすメンバーです。
 
+- Government Memberであること。
 - Workの種別に対応するDomain Teamに所属していること。
 - 当該Workが属するProjectに参加していること。
 
