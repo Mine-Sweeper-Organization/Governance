@@ -1,6 +1,9 @@
 # プロジェクト憲章
 
-## 1. 目的
+## 1. 目的と本憲章の位置づけ
+
+本憲章は、Inforlust財団からMine-Sweeper Organizationへの資金提供を受けるための基本条件と、財団およびGovernmentの責任・権限の境界を定めます。Governmentが統治上制定する内部規則や個別の運用規則とは区別されます。
+
 
 Mine-Sweeper Organization は、開発者が新しい技術を実践的に試せる開かれた制作環境の構築、並びに、そうした環境によって開発される広告に依存しないソフトウェアのリリースを目的としています。
 
@@ -24,12 +27,13 @@ Mine-Sweeper Organizationは、当財団から拠出された資金をContributi
 
 ## 3. 組織構造
 
+Governmentは、Mine-Sweeper Organizationの参加者による集団的な意思決定の仕組みです。特定の役員、管理者または少数の執行者のみで構成される機関を意味しません。投票権その他の参加資格は、メンバーシップに関する定めに従います。
+
 - **Inforlust財団**：Mine-Sweeper Organization への資金を提供し、公開されるプロダクトに、法人としての法的責任を負うとともに、プロダクトの公開を承認する権限を持ちます
 - **Government**：Mine-Sweeper Organizationの、ガバナンス上の意思決定を行い、Contribution Treasuryの資金を各プロジェクトに配分します
 - **Contributors**：プロジェクトに参加したMember
 - **Community Members（コミュニティメンバー）**：議論や活動に参加するMember
 - **Governance Members（ガバナンスメンバー）**：定められた参加・貢献度を達成し、Governmentの投票権を持つMember
-- 
 ## 4. 制作と公開
 
 当財団は、プロダクトの開発・リポジトリでの制作活動を、制限しません。一方、当財団の名義や責任のもとで公開する場合には、Directionに基づいて、プロジェクトを審査します。
