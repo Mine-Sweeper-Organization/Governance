@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "repository_id": null,
+  "full_name": "owner/repository",
+  "html_url": "https://github.com/owner/repository",
+  "created_at": null,
+  "registered_at": null,
+  "created_by": {
+    "github_user_id": null,
+    "login": null
+  },
+  "initial_contribution": 100,
+  "currency": "contribution"
+}
