@@ -121,7 +121,10 @@ jobs:
 
               for (const entry of votingEntries) {
                 const voting = await readBlob(entry);
-                if (voting.status !== "open" || new Date(voting.ends_at).getTime() > now.getTime()) continue;
+                // Leave a short processing grace period so vote-comment Actions
+                // queued just before the deadline can be recorded before tallying.
+                const closeAfter = new Date(voting.ends_at).getTime() + 30 * 60 * 1000;
+                if (voting.status !== "open" || closeAfter > now.getTime()) continue;
 
                 const issueNumber = voting.issue.number;
                 const resultPath = `reward-votes/results/issue-${issueNumber}.json`;
